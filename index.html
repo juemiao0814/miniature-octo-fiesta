@@ -1,0 +1,1910 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>共享外贸部 · 三端平台原型（买家 / 商家 / 后台）</title>
+<style>
+:root{
+  --ink:#0f172a; --ink2:#334155; --muted:#64748b; --line:#e2e8f0; --line2:#cbd5e1;
+  --bg:#f4f7fb; --card:#ffffff; --brand:#1d4ed8; --brand2:#2563eb;
+  --teal:#0d9488; --amber:#d97706; --rose:#e11d48; --green:#059669; --violet:#7c3aed;
+  --blue-soft:#eff6ff; --teal-soft:#f0fdfa; --amber-soft:#fffbeb; --rose-soft:#fff1f2; --green-soft:#ecfdf5; --violet-soft:#f5f3ff;
+  --shadow:0 1px 2px rgba(15,23,42,.04),0 8px 24px rgba(15,23,42,.06);
+  --radius:14px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.6;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
+a{color:var(--brand);text-decoration:none}
+.hide{display:none!important}
+
+/* ============ 顶栏：三端切换 ============ */
+.topbar{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--line);box-shadow:0 1px 0 rgba(15,23,42,.02)}
+.topbar-in{max-width:1440px;margin:0 auto;padding:0 20px;height:66px;display:flex;align-items:center;gap:24px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px;letter-spacing:.3px;white-space:nowrap}
+.logo-mark{width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,var(--brand),var(--teal));color:#fff;display:grid;place-items:center;font-size:15px}
+.port-switch{display:flex;background:#f1f5f9;border-radius:10px;padding:4px;gap:2px}
+.port-switch button{border:0;background:transparent;color:var(--muted);padding:7px 15px;border-radius:8px;cursor:pointer;font-weight:600;font-size:13px;transition:.18s;white-space:nowrap}
+.port-switch button.active{background:#fff;color:var(--brand);box-shadow:0 1px 4px rgba(15,23,42,.12)}
+.topbar-right{margin-left:auto;display:flex;align-items:center;gap:12px}
+.who{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink2)}
+.avatar{width:30px;height:30px;border-radius:50%;background:var(--blue-soft);color:var(--brand);display:grid;place-items:center;font-weight:700;font-size:12px}
+.badge-demo{background:var(--amber-soft);color:var(--amber);border:1px solid #fde68a;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:700}
+
+/* ============ 布局 ============ */
+.layout{max-width:1440px;margin:0 auto;padding:20px;display:grid;grid-template-columns:212px minmax(0,1fr);gap:20px;align-items:start}
+.sidebar{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:12px;position:sticky;top:86px}
+.side-title{font-size:11px;color:var(--muted);font-weight:700;letter-spacing:1px;padding:8px 10px;text-transform:uppercase}
+.nav-item{display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;text-align:left;padding:10px 11px;border-radius:9px;cursor:pointer;color:var(--ink2);font-weight:600;font-size:13px;transition:.16s}
+.nav-item:hover{background:#f8fafc}
+.nav-item.active{background:var(--blue-soft);color:var(--brand)}
+.nav-item .ico{width:18px;text-align:center;font-size:15px}
+.nav-badge{margin-left:auto;background:var(--rose);color:#fff;font-size:10px;padding:1px 6px;border-radius:10px;font-weight:700}
+.side-foot{border-top:1px solid var(--line);margin-top:10px;padding:12px 10px 4px;font-size:11px;color:var(--muted);line-height:1.7}
+
+/* ============ 通用内容区 ============ */
+.page-head{display:flex;align-items:flex-end;gap:16px;margin-bottom:18px;flex-wrap:wrap}
+.page-head h1{margin:0;font-size:22px;letter-spacing:-.3px}
+.page-head p{margin:4px 0 0;color:var(--muted);font-size:13px}
+.page-head .spacer{flex:1}
+.btn{border:1px solid var(--line2);background:#fff;color:var(--ink2);padding:8px 14px;border-radius:9px;cursor:pointer;font-weight:600;font-size:13px;transition:.16s;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{border-color:var(--brand);color:var(--brand)}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.primary:hover{background:var(--brand2)}
+.btn.sm{padding:5px 10px;font-size:12px;border-radius:7px}
+.btn.ghost{border-color:transparent;background:transparent}
+.btn.danger{color:var(--rose);border-color:#fecdd3}
+.btn.danger:hover{background:var(--rose-soft)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.pad{padding:18px}
+.grid{display:grid;gap:14px}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:1080px){.g4{grid-template-columns:repeat(2,1fr)}.g3,.g2{grid-template-columns:1fr}.layout{grid-template-columns:1fr}.sidebar{position:static;display:flex;flex-wrap:wrap;gap:4px}.side-title,.side-foot{display:none}.nav-item{width:auto}}
+@media(max-width:640px){.g4{grid-template-columns:1fr 1fr}.topbar-in{gap:10px;padding:0 12px}.port-switch button{padding:6px 9px;font-size:12px}.logo span{display:none}}
+
+/* 统计卡 */
+.stat{padding:16px 18px;position:relative;overflow:hidden}
+.stat .lab{font-size:12px;color:var(--muted);font-weight:600}
+.stat .num{font-size:26px;font-weight:800;margin-top:6px;letter-spacing:-.5px}
+.stat .sub{font-size:11px;color:var(--muted);margin-top:4px}
+.stat .dot{position:absolute;right:16px;top:16px;width:9px;height:9px;border-radius:50%}
+.section-t{font-weight:800;font-size:15px;margin:0 0 12px;display:flex;align-items:center;gap:8px}
+.section-t .bar{width:3px;height:15px;border-radius:2px;background:var(--brand)}
+
+/* 列表 / 表格 */
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;color:var(--muted);font-weight:700;font-size:11px;letter-spacing:.4px;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:12px;border-bottom:1px solid #f1f5f9;vertical-align:middle}
+tr:last-child td{border-bottom:0}
+tbody tr:hover{background:#fafcff}
+.tag{display:inline-block;padding:2px 9px;border-radius:20px;font-size:11px;font-weight:700;white-space:nowrap}
+.t-blue{background:var(--blue-soft);color:var(--brand)}
+.t-teal{background:var(--teal-soft);color:var(--teal)}
+.t-amber{background:var(--amber-soft);color:var(--amber)}
+.t-green{background:var(--green-soft);color:var(--green)}
+.t-rose{background:var(--rose-soft);color:var(--rose)}
+.t-gray{background:#f1f5f9;color:var(--muted)}
+.t-violet{background:var(--violet-soft);color:var(--violet)}
+.muted{color:var(--muted)}
+.small{font-size:12px}
+.strong{font-weight:700}
+.right{text-align:right}
+.center{text-align:center}
+.nowrap{white-space:nowrap}
+
+/* 条目卡 */
+.item{padding:16px;border-bottom:1px solid #f1f5f9}
+.item:last-child{border-bottom:0}
+.item-top{display:flex;align-items:flex-start;gap:12px}
+.item-title{font-weight:700;font-size:14px;margin:0 0 4px}
+.item-meta{display:flex;flex-wrap:wrap;gap:8px 16px;color:var(--muted);font-size:12px;margin-top:8px}
+.item-desc{color:var(--ink2);font-size:13px;margin-top:8px}
+.item-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+
+/* 表单 / 弹窗 */
+.modal-mask{position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:100;display:flex;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(2px)}
+.modal{background:#fff;border-radius:16px;width:min(620px,100%);max-height:90vh;overflow:auto;box-shadow:0 24px 60px rgba(15,23,42,.25)}
+.modal-head{padding:18px 22px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
+.modal-head h3{margin:0;font-size:16px}
+.modal-body{padding:20px 22px}
+.modal-foot{padding:14px 22px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:10px}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:560px){.fgrid{grid-template-columns:1fr}}
+.field{display:flex;flex-direction:column;gap:5px}
+.field.full{grid-column:1/-1}
+.field label{font-size:12px;font-weight:700;color:var(--ink2)}
+.field input,.field select,.field textarea{border:1px solid var(--line2);border-radius:9px;padding:9px 11px;background:#fff;outline:none;transition:.16s;width:100%}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(29,78,216,.1)}
+.field textarea{resize:vertical;min-height:80px}
+.hint{font-size:11px;color:var(--muted)}
+
+/* 沟通室 */
+.chat-wrap{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(250px,1fr);gap:14px}
+@media(max-width:900px){.chat-wrap{grid-template-columns:1fr}}
+.chat-box{height:420px;overflow-y:auto;padding:16px;background:#fafcff;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:78%;padding:9px 13px;border-radius:12px;font-size:13px;line-height:1.6}
+.msg.me{align-self:flex-end;background:var(--brand);color:#fff;border-bottom-right-radius:3px}
+.msg.other{align-self:flex-start;background:#fff;border:1px solid var(--line);border-bottom-left-radius:3px}
+.msg.sys{align-self:center;background:var(--amber-soft);color:var(--amber);font-size:11px;border-radius:20px;padding:5px 12px;max-width:92%;text-align:center}
+.msg.ai{align-self:center;background:var(--violet-soft);border:1px solid #ddd6fe;color:#5b21b6;font-size:12px;max-width:88%;border-radius:12px;padding:8px 13px}
+.msg.human{align-self:flex-start;background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;max-width:80%;border-bottom-left-radius:3px}
+.participants{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.part{display:flex;align-items:center;gap:8px;flex:1;min-width:150px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:#fcfdff}
+.part .p-ico{font-size:17px}
+.part .tag{margin-left:auto}
+.chat-head{display:flex;align-items:center;gap:10px;padding:11px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.chat-head .small{margin-left:auto}
+.script-card{border:1px solid var(--line);border-radius:9px;padding:9px 11px;margin-bottom:8px;background:#fcfdff}
+.script-t{font-weight:700;font-size:12px;color:var(--brand);margin-bottom:4px}
+.script-b{font-size:12px;color:var(--ink2);line-height:1.65}
+.script-card .btn{margin-top:7px}
+.lang-sel{border:1px solid var(--line2);border-radius:8px;padding:6px 8px;background:#fff;font-size:12px;font-weight:600;color:var(--ink2);outline:none;cursor:pointer;max-width:120px}
+.lang-sel:focus{border-color:var(--brand)}
+.msg-orig{opacity:.72;font-size:11px;margin-top:6px;padding-top:6px;border-top:1px dashed rgba(15,23,42,.15)}
+.trans-note{font-size:10px;color:var(--muted);margin-top:5px;cursor:pointer;user-select:none}
+.trans-note:hover{color:var(--brand);text-decoration:underline}
+.lang-tag{display:inline-block;font-size:10px;font-weight:700;padding:1px 5px;border-radius:4px;background:var(--violet-soft);color:var(--violet);margin-left:6px}
+.upload-box{border:1px dashed var(--line2);border-radius:9px;padding:9px;background:#fafcff}
+.upload-box input{font-size:11px;max-width:100%}
+.thumbs{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}
+.thumb{width:58px;height:58px;object-fit:cover;border-radius:7px;border:1px solid var(--line)}
+.card-img{width:100%;height:92px;object-fit:cover;border-radius:8px;margin-bottom:10px;background:#f1f5f9}
+.session-tag{cursor:pointer}
+.chat-disabled{opacity:.6;pointer-events:none}
+.msg .who{font-weight:700;font-size:11px;opacity:.8;margin-bottom:3px}
+.chat-input{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}
+.chat-input input{flex:1;border:1px solid var(--line2);border-radius:9px;padding:9px 11px;outline:none}
+.chat-input input:focus{border-color:var(--brand)}
+.rule-panel{padding:16px}
+.rule-line{padding:10px 0;border-bottom:1px dashed var(--line);font-size:12px;color:var(--ink2)}
+
+.rule-line:last-child{border:0}
+
+/* 社区研究场 / 收件箱 */
+.filter-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.filter-bar input,.filter-bar select{border:1px solid var(--line2);border-radius:9px;padding:8px 10px;background:#fff;outline:none;font-size:12px}
+.filter-bar input{min-width:190px;flex:1}
+.filter-bar input:focus,.filter-bar select:focus{border-color:var(--brand)}
+.post-card{padding:15px 16px;border-bottom:1px solid #f1f5f9;transition:.16s}
+.post-card:last-child{border-bottom:0}
+.post-card:hover{background:#fafcff}
+.post-title{font-weight:700;font-size:14px;color:var(--brand);cursor:pointer}
+.post-title:hover{text-decoration:underline}
+.post-excerpt{font-size:12px;color:var(--ink2);margin-top:6px;line-height:1.6}
+.post-stats{display:flex;gap:14px;font-size:11px;color:var(--muted);margin-top:9px;flex-wrap:wrap}
+.id-card{border:1px solid var(--line);background:#fafcff;border-radius:10px;padding:10px 12px;margin:8px 0 12px}
+.id-line{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12px}
+.id-tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
+.rank-card{padding:14px}
+.rank-item{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line);font-size:12px;cursor:pointer}
+.rank-item:last-child{border-bottom:0}
+.rank-num{width:20px;height:20px;border-radius:6px;background:#f1f5f9;color:var(--muted);display:grid;place-items:center;font-weight:800;font-size:11px;flex:none}
+.rank-num.top{background:var(--amber-soft);color:var(--amber)}
+.rank-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank-item:hover .rank-name{color:var(--brand);text-decoration:underline}
+.comment-item{padding:12px 0;border-bottom:1px dashed var(--line)}
+.comment-item:last-child{border-bottom:0}
+.comment-head{display:flex;gap:8px;align-items:center;font-size:12px;flex-wrap:wrap}
+.comment-body{font-size:13px;margin-top:6px}
+.comment-withdrawn{color:var(--muted);font-size:12px;font-style:italic}
+.comment-input{display:flex;gap:8px;margin-top:12px}
+.comment-input input{flex:1;border:1px solid var(--line2);border-radius:9px;padding:9px 11px;outline:none}
+.comment-input input:focus{border-color:var(--brand)}
+.inbox-item{padding:14px 16px;border-bottom:1px solid #f1f5f9;display:flex;gap:12px;align-items:flex-start;cursor:pointer}
+.inbox-item:last-child{border-bottom:0}
+.inbox-item.unread{background:#f8fbff}
+.inbox-dot{width:8px;height:8px;border-radius:50%;background:var(--brand);margin-top:8px;flex:none}
+.inbox-dot.read{background:#e2e8f0}
+
+
+/* 时间线 / 图表 */
+.timeline{padding:4px 0}
+.tl-item{display:flex;gap:12px;padding:10px 0;position:relative}
+.tl-item:before{content:"";position:absolute;left:5px;top:24px;bottom:-10px;width:1px;background:var(--line)}
+.tl-item:last-child:before{display:none}
+.tl-dot{width:11px;height:11px;border-radius:50%;background:var(--brand);flex:none;margin-top:5px;z-index:1}
+.tl-dot.done{background:var(--green)}
+.tl-time{font-size:11px;color:var(--muted)}
+.bars{display:flex;align-items:flex-end;gap:10px;height:130px;padding-top:10px}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+.bar{width:100%;max-width:42px;background:linear-gradient(180deg,var(--brand),#60a5fa);border-radius:6px 6px 0 0;min-height:4px}
+.bar.l2{background:linear-gradient(180deg,var(--teal),#5eead4)}
+.bar-l{font-size:11px;color:var(--muted)}
+.bar-v{font-size:11px;font-weight:700;color:var(--ink2)}
+
+/* 物流状态步骤条 */
+.ship-track{display:flex;align-items:flex-start;gap:0;margin:14px 0 6px;overflow-x:auto;padding-bottom:6px}
+.ship-node{flex:1;min-width:78px;text-align:center;position:relative;padding-top:2px}
+.ship-node:after{content:"";position:absolute;top:13px;left:50%;width:100%;height:2px;background:var(--line);z-index:0}
+.ship-node:last-child:after{display:none}
+.ship-node.done:after{background:var(--green)}
+.ship-dot{width:26px;height:26px;border-radius:50%;background:#e2e8f0;color:#94a3b8;display:flex;align-items:center;justify-content:center;margin:0 auto 6px;font-size:12px;font-weight:700;position:relative;z-index:1;border:2px solid #fff;box-shadow:0 0 0 1px var(--line)}
+.ship-node.done .ship-dot{background:var(--green);color:#fff;box-shadow:0 0 0 1px var(--green)}
+.ship-node.current .ship-dot{background:var(--brand);color:#fff;box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 22%,transparent);animation:shpulse 1.6s ease-in-out infinite}
+@keyframes shpulse{0%,100%{box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 18%,transparent)}50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--brand) 7%,transparent)}}
+.ship-lbl{font-size:11px;font-weight:600;color:var(--muted);line-height:1.3}
+.ship-node.done .ship-lbl{color:var(--ink2)}
+.ship-node.current .ship-lbl{color:var(--brand);font-weight:800}
+.ship-tm{font-size:10px;color:var(--muted);margin-top:2px}
+.exc-banner{background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;border-radius:9px;padding:9px 12px;font-size:12px;margin:10px 0}
+.role-chip{display:inline-flex;align-items:center;gap:5px;border-radius:20px;padding:3px 10px;font-size:11px;font-weight:700;background:var(--blue-soft);color:var(--brand)}
+
+/* 空状态 / 提示条 */
+.empty{padding:40px 20px;text-align:center;color:var(--muted)}
+.empty .big{font-size:34px;opacity:.5;margin-bottom:8px}
+.notice{background:var(--blue-soft);border:1px solid #bfdbfe;color:#1e40af;border-radius:10px;padding:11px 14px;font-size:12px;margin-bottom:14px}
+.notice.warn{background:var(--amber-soft);border-color:#fde68a;color:#92400e}
+.notice.ok{background:var(--green-soft);border-color:#a7f3d0;color:#065f46}
+.toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:9px;font-size:13px;z-index:200;box-shadow:0 8px 24px rgba(15,23,42,.25);animation:tin .2s ease}
+@keyframes tin{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}
+
+/* 端主题色 */
+body[data-port="buyer"]{--brand:#1d4ed8;--brand2:#2563eb;--blue-soft:#eff6ff}
+body[data-port="seller"]{--brand:#c2410c;--brand2:#ea580c;--blue-soft:#fff7ed}
+body[data-port="admin"]{--brand:#6d28d9;--brand2:#7c3aed;--blue-soft:#f5f3ff}
+body[data-port="seller"] .nav-item.active{background:#fff7ed}
+body[data-port="admin"] .nav-item.active{background:#f5f3ff}
+body[data-port="seller"] .logo-mark{background:linear-gradient(135deg,#c2410c,#d97706)}
+body[data-port="admin"] .logo-mark{background:linear-gradient(135deg,#6d28d9,#4f46e5)}
+</style>
+</head>
+<body data-port="buyer">
+<div class="topbar">
+  <div class="topbar-in">
+    <div class="logo"><div class="logo-mark">共</div><span>共享外贸部</span></div>
+    <div class="port-switch" id="portSwitch">
+      <button data-port="buyer" class="active">👤 买家端</button>
+      <button data-port="seller">🏭 商家端</button>
+      <button data-port="admin">⚙️ 管理后台</button>
+    </div>
+    <div class="topbar-right">
+      <select class="lang-sel" id="langSelect" title="我的沟通语言（消息自动翻译）" onchange="setLang(this.value)">
+        <option value="zh">简体中文</option>
+        <option value="en">English</option>
+        <option value="de">Deutsch</option>
+        <option value="fr">Français</option>
+        <option value="es">Español</option>
+        <option value="ar">العربية</option>
+        <option value="ja">日本語</option>
+        <option value="ko">한국어</option>
+      </select>
+      <span class="badge-demo">可操作原型 · 本地数据</span>
+      <div class="who"><div class="avatar" id="avatar"> buyer</div><span id="whoName">海外买家 Alex</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="layout">
+  <aside class="sidebar" id="sidebar"></aside>
+  <main id="main"></main>
+</div>
+
+<div id="modalRoot"></div>
+<div id="toastRoot"></div>
+
+<script>
+/* =========================================================
+   共享外贸部 · 三端可操作原型
+   数据全部存 localStorage，三端实时联动
+   ========================================================= */
+const KEY='sjwb_portal_v6';
+const $=s=>document.querySelector(s);
+const uid=p=>p+'_'+Math.random().toString(36).slice(2,9);
+const now=()=>new Date().toLocaleString('zh-CN',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'});
+const money=n=>'¥'+Number(n).toLocaleString('zh-CN');
+
+/* ===== 自动翻译：演示词典（正式版接翻译 API） ===== */
+const LANGS={zh:'简体中文',en:'English',de:'Deutsch',fr:'Français',es:'Español',ar:'العربية',ja:'日本語',ko:'한국어'};
+const PHRASES={
+'您好，请提供产品检测报告与认证证书，我们需要确认是否符合目标市场的准入要求。':{
+ en:'Hello, please provide the test reports and certificates. We need to confirm compliance with our market requirements.',
+ de:'Guten Tag, bitte senden Sie die Prüfberichte und Zertifikate. Wir müssen die Konformität mit unseren Marktanforderungen bestätigen.',
+ fr:"Bonjour, merci de fournir les rapports d'essai et les certificats. Nous devons confirmer la conformité avec les exigences de notre marché.",
+ es:'Hola, por favor proporcione los informes de prueba y los certificados. Necesitamos confirmar el cumplimiento con los requisitos de nuestro mercado.',
+ ar:'مرحباً، يرجى تقديم تقارير الاختبار والشهادات. نحتاج إلى التأكد من الامتثال لمتطلبات السوق لدينا.',
+ ja:'こんにちは。試験報告書と認証書をご提供ください。弊社の市場要件への適合を確認する必要があります。',
+ ko:'안녕하세요. 시험 성적서와 인증서를 제공해 주세요. 당사 시장 요건에 부합하는지 확인해야 합니다.'},
+'请确认最快交期、是否支持分批出货，以及包装能否按我们的要求定制。':{
+ en:'Please confirm the earliest delivery time, whether partial shipments are possible, and if packaging can be customized.',
+ de:'Bitte bestätigen Sie die kürzeste Lieferzeit, ob Teillieferungen möglich sind und ob die Verpackung individualisiert werden kann.',
+ fr:"Merci de confirmer le délai de livraison le plus court, la possibilité d'expéditions partielles et la personnalisation de l'emballage.",
+ es:'Confirme el plazo de entrega más corto, si se permiten envíos parciales y si el embalaje puede personalizarse.',
+ ar:'يرجى تأكيد أقرب موعد تسليم، وإمكانية الشحنات الجزئية، وتخصيص التغليف.',
+ ja:'最短納期、分割出荷の可否、梱包のカスタマイズ可否をご確認ください。',
+ ko:'최단 납기, 부분 출고 가능 여부, 포장 맞춤 제작 가능 여부를 확인해 주세요.'},
+'如果订单量增加，价格上是否还有空间？我们可以先在平台内确认样品。':{
+ en:'If the order quantity increases, is there room for a better price? We can confirm samples on the platform first.',
+ de:'Bei höherer Bestellmenge ist noch Spielraum im Preis? Wir können zuerst Muster auf der Plattform bestätigen.',
+ fr:"Si la quantité commandée augmente, est-il possible de revoir le prix ? Nous pouvons d'abord confirmer les échantillons sur la plateforme.",
+ es:'Si aumenta la cantidad del pedido, ¿hay margen para mejorar el precio? Podemos confirmar las muestras primero en la plataforma.',
+ ar:'إذا زادت كمية الطلب، هل هناك مجال لتحسين السعر؟ يمكننا تأكيد العينات أولاً على المنصة.',
+ ja:'注文量が増える場合、価格の交渉余地はありますか？まずはプラットフォーム内でサンプルを確認できます。',
+ ko:'주문 수량이 늘어나면 가격 조정 여지가 있나요? 플랫폼 내에서 먼저 샘플을 확인할 수 있습니다.'},
+'您好，相关检测报告已由平台后台核验，我会在平台内上传，不通过外部联系方式发送。':{
+ en:'Hello, the test reports have been verified by the platform. I will upload them here, not through external contacts.',
+ de:'Guten Tag, die Prüfberichte wurden von der Plattform geprüft. Ich lade sie hier hoch, nicht über externe Kontakte.',
+ fr:"Bonjour, les rapports d'essai ont été vérifiés par la plateforme. Je les téléchargerai ici, pas via des contacts externes.",
+ es:'Hola, los informes ya fueron verificados por la plataforma. Los subiré aquí, no mediante contactos externos.',
+ ar:'مرحباً، تم التحقق من تقارير الاختبار من قبل المنصة. سأرفعها هنا وليس عبر جهات اتصال خارجية.',
+ ja:'こんにちは。試験報告書はプラットフォーム側で確認済みです。外部連絡先ではなく、こちらにアップロードします。',
+ ko:'안녕하세요. 시험 성적서는 플랫폼에서 검증했습니다. 외부 연락처가 아닌 여기에 업로드하겠습니다.'},
+'已记录您的要求，我会在平台内整理正式报价单和交期表发您。':{
+ en:'Noted. I will prepare the formal quotation and delivery schedule and send them to you on the platform.',
+ de:'Notiert. Ich erstelle das formelle Angebot und den Lieferplan und sende sie Ihnen über die Plattform.',
+ fr:"Noté. Je préparerai le devis officiel et le calendrier de livraison et vous les enverrai sur la plateforme.",
+ es:'Anotado. Prepararé la cotización formal y el cronograma de entrega y se los enviaré en la plataforma.',
+ ar:'تم تسجيل طلبك. سأعد عرض الأسعار الرسمي وجدول التسليم وأرسلهما إليك عبر المنصة.',
+ ja:'ご要望を記録しました。正式な見積書と納期表をまとめ、プラットフォーム内でお送りします。',
+ ko:'요청을 기록했습니다. 공식 견적서와 납기표를 정리해 플랫폼 내에서 보내드리겠습니다.'},
+'如果价格与交期都确认，我们可以在平台内签署电子合同并启动资金托管，保障双方权益。':{
+ en:'Once price and delivery are confirmed, we can sign an e-contract and start escrow on the platform to protect both sides.',
+ de:'Sobald Preis und Lieferzeit bestätigt sind, können wir einen E-Vertrag unterzeichnen und Treuhand starten.',
+ fr:"Une fois le prix et le délai confirmés, nous pouvons signer un contrat électronique et lancer le séquestre sur la plateforme.",
+ es:'Confirmados el precio y la entrega, podemos firmar un contrato electrónico y activar el depósito en garantía.',
+ ar:'بعد تأكيد السعر وموعد التسليم، يمكننا توقيع عقد إلكتروني وتفعيل الضمان المالي على المنصة.',
+ ja:'価格と納期が確定したら、プラットフォーム内で電子契約を締結し、エスクローを開始できます。',
+ ko:'가격과 납기가 확정되면 플랫폼 내에서 전자계약을 체결하고 에스크로를 시작할 수 있습니다.'},
+'您好，看到您对折叠椅的需求，我们可以提供 CE 证书和 EN581 检测报告。':{
+ en:'Hello, we saw your request for folding chairs. We can provide CE certification and EN581 test reports.',
+ de:'Guten Tag, wir haben Ihre Anfrage zu Klappstühlen gesehen. Wir können CE-Zertifikate und EN581-Prüfberichte bereitstellen.',
+ fr:"Bonjour, nous avons vu votre demande de chaises pliantes. Nous pouvons fournir les certificats CE et les rapports EN581.",
+ es:'Hola, vimos su solicitud de sillas plegables. Podemos proporcionar certificados CE e informes EN581.',
+ ar:'مرحباً، رأينا طلبك للكراسي القابلة للطي. يمكننا تقديم شهادات CE وتقارير EN581.',
+ ja:'こんにちは。折りたたみ椅子のご要望を拝見しました。CE認証とEN581試験報告書をご提供できます。',
+ ko:'안녕하세요. 접이식 의자 문의를 확인했습니다. CE 인증과 EN581 시험 성적서를 제공할 수 있습니다.'},
+'您好，我对这款产品感兴趣，请提供报价和资质。':{
+ en:'Hello, I am interested in this product. Please provide a quotation and certificates.',
+ de:'Guten Tag, ich interessiere mich für dieses Produkt. Bitte senden Sie Angebot und Zertifikate.',
+ fr:"Bonjour, je suis intéressé par ce produit. Merci de fournir un devis et les certificats.",
+ es:'Hola, me interesa este producto. Por favor proporcione una cotización y los certificados.',
+ ar:'مرحباً، أنا مهتم بهذا المنتج. يرجى تقديم عرض سعر والشهادات.',
+ ja:'こんにちは。この製品に興味があります。見積もりと認証書をご提供ください。',
+ ko:'안녕하세요. 이 제품에 관심이 있습니다. 견적서와 인증서를 제공해 주세요.'},
+'您好，平台内可以发文件、报价和合同，无需留外部联系方式。这样出现纠纷时才有据可查。':{
+ en:'Hello, you can send files, quotations and contracts here. No external contact is needed, so disputes remain traceable.',
+ de:'Guten Tag, Dateien, Angebote und Verträge können hier gesendet werden. Externe Kontakte sind nicht nötig, damit Streitfälle nachvollziehbar bleiben.',
+ fr:"Bonjour, vous pouvez envoyer fichiers, devis et contrats ici. Aucun contact externe n'est nécessaire, afin de garder une trace en cas de litige.",
+ es:'Hola, aquí puede enviar archivos, cotizaciones y contratos. No hace falta contacto externo para que todo quede registrado.',
+ ar:'مرحباً،يمكنك إرسال الملفات وعروض الأسعار والعقود هنا. لا حاجة لجهات اتصال خارجية حتى تكون النزاعات موثقة.',
+ ja:'こんにちは。ファイル・見積書・契約書はこちらで送信できます。外部連絡先は不要で、紛争時の証拠が残ります。',
+ ko:'안녕하세요. 파일, 견적서, 계약서는 여기서 보낼 수 있습니다. 외부 연락처 없이도 분쟁 시 기록이 남습니다.'},
+'⚠️ 系统拦截：检测到站外联系方式，该消息已被标记。请用平台内沟通，以保障托管与售后。':{
+ en:'System alert: an off-platform contact was detected and flagged. Please communicate here to keep escrow and after-sales protection.',
+ de:'Systemwarnung: Eine externe Kontaktangabe wurde erkannt und markiert. Bitte kommunizieren Sie hier, um Treuhand und Kundendienst zu sichern.',
+ fr:"Alerte système : un contact hors plateforme a été détecté et signalé. Communiquez ici pour conserver le séquestre et le service après-vente.",
+ es:'Alerta del sistema: se detectó un contacto externo y se marcó. Comuníquese aquí para mantener la garantía y elpostventa.',
+ ar:'تنبيه النظام: تم رصد جهة اتصال خارج المنصة وتم وضع علامة عليها. يرجى التواصل هنا لضمان الضمان وما بعد البيع.',
+ ja:'システム警告：プラットフォーム外の連絡先が検出されました。ここでやり取りし、エスクローとアフターサービスを確保してください。',
+ ko:'시스템 경고: 플랫폼 외 연락처가 감지되어 표시되었습니다. 에스크로와 애프터서비스 보호를 위해 여기서 소통해 주세요.'},
+'您好，我是平台人工助理，已加入本次沟通。':{
+ en:'Hello, I am the platform human assistant and have joined this conversation.',
+ de:'Guten Tag, ich bin der menschliche Assistent der Plattform und bin dieser Unterhaltung beigetreten.',
+ fr:"Bonjour, je suis l'assistant humain de la plateforme et je rejoins cette conversation.",
+ es:'Hola, soy el asistente humano de la plataforma y me he unido a esta conversación.',
+ ar:'مرحباً، أنا المساعد البشري للمنصة وقد انضممت إلى هذه المحادثة.',
+ ja:'こんにちは。プラットフォームの人間アシスタントです。この会話に参加しました。',
+ ko:'안녕하세요. 플랫폼 인간 어시스턴트입니다. 이 대화에 참여했습니다.'}
+,
+'已收到，谢谢！':{en:'Received, thank you!',de:'Erhalten, danke!',fr:'Reçu, merci !',es:'Recibido, ¡gracias!',ar:'تم الاستلام، شكراً!',ja:'受け取りました。ありがとうございます。',ko:'받았습니다. 감사합니다!'},
+'好的，能否发送检测报告和 FOB 报价？':{en:'Great. Can you send the test report and FOB price?',de:'Gut. Können Sie den Prüfbericht und den FOB-Preis senden?',fr:"Bien. Pouvez-vous envoyer le rapport d'essai et le prix FOB ?",es:'Bien. ¿Puede enviar el informe de prueba y el precio FOB?',ar:'حسناً، هل يمكنك إرسال تقرير الاختبار وسعر FOB؟',ja:'結構です。試験報告書とFOB価格を送っていただけますか？',ko:'좋습니다. 시험 성적서와 FOB 가격을 보내 주시겠어요?'},
+'样品已寄出，单号可在订单页查看。':{en:'The samples have been shipped. You can check the tracking number on the order page.',de:'Die Muster wurden versandt. Die Sendungsnummer finden Sie auf der Bestellseite.',fr:"Les échantillons ont été expédiés. Vous pouvez voir le numéro de suivi sur la page de commande.",es:'Las muestras fueron enviadas. Puede ver el número de seguimiento en la página del pedido.',ar:'تم إرسال العينات. يمكنك الاطلاع على رقم التتبع في صفحة الطلب.',ja:'サンプルを発送しました。追跡番号は注文ページで確認できます。',ko:'샘플을 발송했습니다. 운송장 번호는 주문 페이지에서 확인할 수 있습니다.'},
+'我们想签合同':{en:'We would like to sign a contract',de:'Wir möchten einen Vertrag unterzeichnen',fr:'Nous souhaitons signer un contrat',es:'Queremos firmar un contrato',ar:'نود توقيع عقد',ja:'契約を締結したいです',ko:'계약을 체결하고 싶습니다'},
+'好的，我们确认':{en:'OK, we confirm',de:'OK, wir bestätigen',fr:"D'accord, nous confirmons",es:'De acuerdo, confirmamos',ar:'حسناً، نؤكد',ja:'はい、確認します',ko:'네, 확인합니다'},
+'请介绍一下产品':{en:'Please introduce the product',de:'Bitte stellen Sie das Produkt vor',fr:'Merci de présenter le produit',es:'Por favor presente el producto',ar:'يرجى التعريف بالمنتج',ja:'製品について紹介してください',ko:'제품을 소개해 주세요'}
+};
+const REV={};
+Object.keys(PHRASES).forEach(function(k){Object.keys(PHRASES[k]).forEach(function(l){REV[PHRASES[k][l].toLowerCase().replace(/\s+/g,' ').trim()]=k})});
+function langName(c){return LANGS[c]||c}
+function translate(text,to){
+  if(!text)return text;
+  let k=String(text).replace(/\s+/g,' ').trim(),rk=k.toLowerCase();
+  if(to==='zh')return PHRASES[k]?k:(REV[rk]||'[演示译文] '+text);
+  if(PHRASES[k]&&PHRASES[k][to])return PHRASES[k][to];
+  if(REV[rk]&&PHRASES[REV[rk]][to])return PHRASES[REV[rk]][to];
+  let m=k.match(/^您好，针对您的需求，我们报价 (.+)$/);
+  if(m){let t={en:'Hello, regarding your request, we quote {x}.',de:'Guten Tag, zu Ihrer Anfrage bieten wir {x}.',fr:"Bonjour, pour votre demande, nous proposons {x}.",es:'Hola, para su solicitud cotizamos {x}.',ar:'مرحباً، بخصوص طلبك نعرض {x}.',ja:'こんにちは。ご要望につき{x}でご提案します。',ko:'안녕하세요. 요청 건에 대해 {x}로 견적드립니다.'}[to];if(t)return t.replace('{x}',m[1])}
+  return '[演示译文] '+text
+}
+function myLang(){return S.uiLang&&S.uiLang[port]||'zh'}
+function setLang(v){if(!S.uiLang)S.uiLang={};S.uiLang[port]=v;save();render();toast('已切换为 '+langName(v)+'，消息将自动翻译')}
+function updateLangUI(){var sel=document.querySelector('#langSelect');if(sel)sel.value=myLang()}
+
+/* 系统自动匿名：真实工厂名只在后台留存，买家端只见代号 */
+function anonOf(real){
+  if(!S.anonMap)S.anonMap={};
+  for(let k in S.anonMap)if(S.anonMap[k]===real)return k;
+  let L='ABCDEFGHJKLMNPQRSTUVWXYZ';
+  let code='工厂 '+L[Math.floor(Math.random()*L.length)]+'-'+String(Math.floor(Math.random()*900)+100);
+  S.anonMap[code]=real;
+  save();
+  return code;
+}
+function realOf(code){return (S.anonMap&&S.anonMap[code])||code}
+
+const seed={
+  uiLang:{buyer:'en',seller:'zh',admin:'zh'},
+  anonMap:{'工厂 A-0173':'宁波永佳家具','工厂 B-0428':'义乌晨曦日用品','工厂 C-0915':'深圳智造电子'},
+  users:[
+    {id:'u_b1',name:'Alex Muller',type:'buyer',org:'Nordic Home GmbH · 德国',status:'active',time:'09-12 10:20'},
+    {id:'u_b2',name:'Sarah Chen',type:'buyer',org:'WestCo Retail · 美国',status:'active',time:'09-15 14:05'},
+    {id:'u_b3',name:'Ahmed Khan',type:'buyer',org:'Gulf Trading · 阿联酋',status:'pending',time:'11-24 09:41'},
+    {id:'u_s1',name:'宁波永佳家具',type:'seller',org:'浙江宁波 · 折叠椅/户外家具',status:'active',time:'09-10 08:30'},
+    {id:'u_s2',name:'义乌晨曦日用品',type:'seller',org:'浙江义乌 · 瑜伽垫/健身用品',status:'active',time:'09-18 11:22'},
+    {id:'u_s3',name:'深圳智造电子',type:'seller',org:'广东深圳 · 小家电',status:'pending',time:'11-25 16:10'}
+  ],
+  needs:[
+    {id:'n1',title:'户外折叠椅 2000 件，需 CE 认证',category:'家具',qty:'2000 件',market:'德国',budget:'¥85–110 / 件',delivery:'45 天内',detail:'希望找有欧盟出口经验的工厂，能提供 CE 证书与第三方检测报告，包装需英文+德文。',buyer:'Alex Muller',status:'open',time:'11-24 10:12',quotes:[],images:[]},
+    {id:'n2',title:'TPE 瑜伽垫 5000 张，防滑款',category:'日用品',qty:'5000 张',market:'美国',budget:'¥28–40 / 张',delivery:'30 天内',detail:'需要 FDA 食品级材质证明，可定制 LOGO，颜色 6 色以内。',buyer:'Sarah Chen',status:'open',time:'11-25 09:38',quotes:[],images:[]},
+    {id:'n3',title:'便携榨汁杯 3000 套，USB 充电',category:'小家电',qty:'3000 套',market:'阿联酋',budget:'¥45–60 / 套',delivery:'40 天内',detail:'需中东插头规格，附阿拉伯文说明书。',buyer:'Ahmed Khan',status:'pending',time:'11-25 15:50',quotes:[],images:[]}
+  ],
+  products:[
+    {id:'p1',name:'铝合金折叠椅 · 户外露营款',category:'家具',price:'¥92 / 件',moq:'500 件',desc:'通过 CE / EN581 检测，年产能 12 万件，支持贴牌。',factory:'工厂 A-0173',realFactory:'宁波永佳家具',status:'online',time:'09-12 11:00',images:[]},
+    {id:'p2',name:'TPE 双面防滑瑜伽垫',category:'日用品',price:'¥33 / 张',moq:'1000 张',desc:'食品级 TPE，可提供 FDA / SGS 报告，支持定制 LOGO。',factory:'工厂 B-0428',realFactory:'义乌晨曦日用品',status:'online',time:'09-20 15:30',images:[]},
+    {id:'p3',name:'便携 USB 榨汁杯 380ml',category:'小家电',price:'¥52 / 套',moq:'1000 套',desc:'FDA 认证，支持中东插头，可出阿拉伯文说明书。',factory:'工厂 C-0915',realFactory:'深圳智造电子',status:'pending',time:'11-25 16:15',images:[]}
+  ],
+  inquiries:[
+    {id:'i1',needId:'n1',from:'Alex Muller',to:'工厂 A-0173',toReal:'宁波永佳家具',status:'active',time:'11-25 10:05',timeoutHandled:false,messages:[
+      {sender:'sys',text:'会话已开始 · AI 助理全程在场，人工助理在关键时刻介入'},
+      {sender:'seller',who:'工厂 A-0173',text:'您好，看到您对折叠椅的需求，我们可以提供 CE 证书和 EN581 检测报告。',lang:'zh',ts:Date.now()-8*60000},
+      {sender:'buyer',who:'Alex Muller',text:'Great. Can you send the test report and FOB price?',lang:'en',ts:Date.now()-7*60000},
+      {sender:'ai',who:'AI 助理',text:'已为您记录：客户索要检测报告与 FOB 报价。建议在平台内上传文件，避免留下外部联系方式。',lang:'zh'}
+    ]},
+    {id:'i2',needId:'n2',from:'Sarah Chen',to:'工厂 B-0428',toReal:'义乌晨曦日用品',status:'deal',time:'11-24 14:20',timeoutHandled:true,messages:[
+      {sender:'sys',text:'双方已谈拢，订单已在平台创建'},
+      {sender:'seller',who:'工厂 B-0428',text:'样品已寄出，单号可在订单页查看。',lang:'zh',ts:Date.now()-3*86400000},
+      {sender:'buyer',who:'Sarah Chen',text:'Received, thank you!',lang:'en',ts:Date.now()-3*86400000+60000}
+    ]}
+  ],
+  orders:[
+    {id:'o1',inquiryId:'i2',amount:165000,commission:4950,status:'shipping',fulfillStatus:'shipping',
+      buyer:'Sarah Chen',factory:'工厂 B-0428',factoryReal:'义乌晨曦日用品',time:'11-24 15:02',
+      deposit:49500,balance:115500,depositPaid:true,balancePaid:false,
+      buyerAddress:'Germany · Berlin, Alexanderplatz 5, 10178 · Tel +49 30 1234 5678',
+      shipAddress:'浙江·义乌（平台代转，工厂真实地址已脱敏）',
+      carrier:'平台合作物流 · 寰宇国际货运',trackingNo:'HYEU882309171CN',
+      eta:'预计 12-15 送达汉堡',shipDone:2,flag:'目的港清关资料待补充，人工助理跟进中',
+      events:[{t:'11-24 15:40',loc:'义乌集货仓',txt:'平台合作物流已揽收'},{t:'11-24 20:10',loc:'宁波港',txt:'出口报关完成'},{t:'11-25 09:20',loc:'宁波港',txt:'已装船，海运在途'}],
+      handover:{by:'人工助理 · 李静',at:'11-24 15:10',items:['核对发货地址并脱敏','对接合作物流订舱','同步运单号给双方'],done:true},
+      track:[
+        {t:'11-24 15:02',s:'订单已创建，买家收货地址已提交',done:true},
+        {t:'11-24 15:10',s:'人工助理完成交接，商家发货地址已脱敏代转',done:true},
+        {t:'11-24 15:40',s:'买家支付定金 ¥49,500（30%），资金进入平台托管',done:true},
+        {t:'11-24 17:30',s:'平台合作物流已订舱，运单 HYEU882309171CN',done:true},
+        {t:'11-25 09:20',s:'义乌仓已揽收，发往宁波港',done:true},
+        {t:'—',s:'海运在途 · 预计 12-15 抵达汉堡港（双方实时可见）',done:false},
+        {t:'—',s:'到港通知买家支付尾款 ¥115,500（70%）',done:false},
+        {t:'—',s:'买家签收确认，平台结算佣金并放款工厂',done:false}
+      ]},
+    {id:'o2',inquiryId:'i1',amount:184000,commission:5520,status:'address',fulfillStatus:'address',
+      buyer:'Alex Muller',factory:'工厂 A-0173',factoryReal:'宁波永佳家具',time:'11-25 10:30',
+      deposit:55200,balance:128800,depositPaid:false,balancePaid:false,
+      buyerAddress:'',shipAddress:'',carrier:'',trackingNo:'',
+      handover:{by:'平台人工助理 · 待分配',at:'—',items:[],done:false},
+      track:[
+        {t:'11-25 10:30',s:'订单已创建，等待买家填写收货地址',done:true},
+        {t:'—',s:'平台接收收货地址，向商家交接并索取发货地址',done:false},
+        {t:'—',s:'买家支付定金 ¥55,200（30%）',done:false},
+        {t:'—',s:'平台对接合作物流、生成运单并发货',done:false},
+        {t:'—',s:'运输在途（双方实时可见）',done:false},
+        {t:'—',s:'签收前买家支付尾款 ¥128,800（70%）',done:false},
+        {t:'—',s:'买家签收确认，平台结算放款',done:false}
+      ]},
+    {id:'o3',inquiryId:'i1',amount:96000,commission:2880,status:'shipping',fulfillStatus:'shipping',
+      buyer:'Alex Muller',factory:'工厂 A-0173',factoryReal:'宁波永佳家具',time:'11-23 09:40',
+      deposit:28800,balance:67200,depositPaid:true,balancePaid:false,
+      buyerAddress:'Germany · Hamburg, Hafenstrasse 12, 20095 · Tel +49 40 9876 5432',
+      shipAddress:'浙江·宁波（平台代转，工厂真实地址已脱敏）',
+      carrier:'平台合作物流 · 寰宇国际货运',trackingNo:'HYEU778812093CN',
+      eta:'预计 12-10 送达汉堡',shipDone:3,flag:'',
+      events:[{t:'11-23 11:00',loc:'宁波北仑仓',txt:'平台合作物流已揽收'},{t:'11-23 15:30',loc:'宁波港',txt:'出口报关完成'},{t:'11-23 20:00',loc:'宁波港',txt:'已装船，海运在途'},{t:'11-25 08:00',loc:'苏伊士运河',txt:'航线正常，按时推进'}],
+      handover:{by:'人工助理 · 李静',at:'11-23 09:48',items:['已核对收货地址并脱敏','商家发货地址已脱敏代转','已对接合作物流并同步运单号'],done:true},
+      track:[
+        {t:'11-23 09:40',s:'订单已创建，买家收货地址已提交',done:true},
+        {t:'11-23 09:48',s:'人工助理完成交接，商家发货地址已脱敏代转',done:true},
+        {t:'11-23 10:15',s:'买家支付定金 ¥28,800（30%），资金进入平台托管',done:true},
+        {t:'11-23 11:00',s:'平台合作物流已订舱，运单 HYEU778812093CN',done:true},
+        {t:'11-23 16:30',s:'宁波仓已揽收，发往汉堡港',done:true},
+        {t:'—',s:'海运在途 · 预计 12-10 抵达汉堡港（双方实时可见）',done:false},
+        {t:'—',s:'到港通知买家支付尾款 ¥67,200（70%）',done:false},
+        {t:'—',s:'买家签收确认，平台结算佣金并放款工厂',done:false}
+      ]}
+  ],
+  quotes:[
+    {id:'q1',needId:'n1',from:'工厂 A-0173',fromReal:'宁波永佳家具',price:'¥90 / 件',note:'可提供 CE 证书与 EN581 检测报告，免费样品。',time:'11-25 11:30',status:'pending'},
+    {id:'q2',needId:'n2',from:'工厂 B-0428',fromReal:'义乌晨曦日用品',price:'¥31 / 张',note:'食品级 TPE，支持定制 LOGO，可寄样。',time:'11-25 14:10',status:'pending'}
+  ],
+  inbox:[
+    {id:'m1',to:'buyer',from:'平台通知',title:'欢迎使用社区研究场',body:'在这里写下你的采购困惑，工厂会看到并给出解答。禁止留外部联系方式。',time:'11-25 09:00',read:false,type:'system',link:'community'},
+    {id:'m2',to:'buyer',from:'工厂 A-0173',title:'回复了你的帖子：欧洲客户对户外家具的 3 个硬性要求',body:'我们已准备好 EN581 检测报告，可在平台内由后台代转，不暴露厂名。',time:'11-25 11:20',read:false,type:'community',link:'post',ref:'po1'},
+    {id:'m3',to:'buyer',from:'人工助理',title:'订单 o2 进入报价确认阶段',body:'请留意沟通室消息，如需协助核对资质与交期，可随时呼叫人工助理。',time:'11-25 10:32',read:true,type:'order',link:'order'},
+    {id:'m4',to:'seller',from:'平台通知',title:'产品审核提醒',body:'产品「便携 USB 榨汁杯」待审核，通过后才会展示给买家。',time:'11-25 16:20',read:false,type:'system',link:'products'},
+    {id:'m5',to:'seller',from:'Alex Muller',title:'回复了你的帖子：关于 EN581 检测周期的实操经验',body:'感谢，我们会预留 15 天缓冲。请问能否提供材料可回收声明？',time:'11-24 14:05',read:false,type:'community',link:'post',ref:'po2'},
+    {id:'m6',to:'seller',from:'AI 助理',title:'询盘待处理提醒',body:'买家 Alex Muller 索要检测报告与 FOB 报价，建议用右侧话术回复。',time:'11-25 10:08',read:true,type:'message',link:'inq'}
+  ],
+  posts:[
+    {id:'po1',author:'Alex Muller',authorRole:'buyer',power:'年采购 ¥800万+ · 已成交 12 单 · 复购率 75%',region:'欧盟',category:'认证',type:'需求',title:'欧洲客户对户外家具的 3 个硬性要求',body:'除 CE 外，客户越来越关注包装可回收比例和材料声明。建议工厂提前准备文件，别等到验货阶段才补。',status:'online',time:'11-23 13:20',views:316,likes:42,likedBy:[],comments:[
+      {id:'c1',author:'工厂 A-0173',role:'seller',text:'我们已备好 CE 与 EN581 报告，材料声明可平台代转。',time:'11-23 15:10',status:'online'},
+      {id:'c2',author:'Sarah Chen',role:'buyer',text:'我们客户还要求 FSC 包装证明，建议一起准备。',time:'11-24 09:40',status:'online'}]},
+    {id:'po2',author:'工厂 A-0173',authorRole:'seller',qual:'CE / EN581 / BSCI · 平台已核验',region:'欧盟',category:'认证',type:'解答',title:'关于 EN581 检测周期的实操经验',body:'常规 7–10 个工作日，建议留出 15 天缓冲，避免延误交期。检测报告由平台后台核验后代转，不暴露工厂名称。',status:'online',time:'11-24 09:15',views:288,likes:38,likedBy:[],comments:[
+      {id:'c3',author:'Alex Muller',role:'buyer',text:'感谢，我们会预留 15 天缓冲。能否提供材料可回收声明？',time:'11-24 14:05',status:'online'}]},
+    {id:'po3',author:'未知用户',authorRole:'buyer',power:'未核验',region:'—',category:'其他',type:'需求',title:'加微信私聊，价格好说',body:'联系方式：xxx，非诚勿扰。',status:'rejected',time:'11-25 18:02',views:12,likes:0,likedBy:[],comments:[]},
+    {id:'po4',author:'Sarah Chen',authorRole:'buyer',power:'年采购 ¥300万+ · 已成交 6 单 · 复购率 60%',region:'中东',category:'包装',type:'困惑',title:'中东客户要阿拉伯文说明书，工厂能做到吗？',body:'订单量不大，但客户明确要求阿拉伯文标签和说明书。想问做瑜伽垫的工厂通常能不能配合，费用怎么算。',status:'online',time:'11-25 08:30',views:204,likes:27,likedBy:[],comments:[]},
+    {id:'po5',author:'工厂 B-0428',authorRole:'seller',qual:'FDA / SGS / ISO9001 · 平台已核验',region:'北美',category:'认证',type:'经验',title:'FDA 认证踩过的三个坑',body:'第一，材料要和测试报告一致；第二，标签文字别漏；第三，报告有效期要提前确认。平台代转报告时我们会同步更新版本。',status:'online',time:'11-22 16:40',views:412,likes:51,likedBy:[],comments:[
+      {id:'c4',author:'Michael Braun',role:'buyer',text:'材料一致性这点很关键，踩过坑。',time:'11-23 10:12',status:'online'}]},
+    {id:'po6',author:'Michael Braun',authorRole:'buyer',power:'年采购 ¥1200万+ · 已成交 21 单 · 复购率 82%',region:'欧盟',category:'包装',type:'需求',title:'德国客户把包装可回收率写进了合同',body:'要求可回收材料占比不低于 85%，并提供第三方声明。想找能配合出文件的家具工厂，量在 2000 件左右。',status:'online',time:'11-25 10:05',views:520,likes:64,likedBy:[],comments:[]},
+    {id:'po7',author:'工厂 C-0916',authorRole:'seller',qual:'ISO9001 / BSCI · 平台已核验',region:'国内',category:'家具',type:'解答',title:'MOQ 500 件能不能接？说说我们的排产逻辑',body:'500 件可以接，但需按现有模具和面料走；定制颜色建议 1000 件起。具体可在平台内发需求，我们报价。',status:'online',time:'11-21 11:20',views:176,likes:19,likedBy:[],comments:[]},
+    {id:'po8',author:'Olivia Martin',authorRole:'buyer',power:'年采购 ¥150万+ · 已成交 3 单 · 复购率 50%',region:'北美',category:'物流',type:'困惑',title:'样品费和运费一般谁承担？',body:'第一次合作，工厂愿意免费寄样但运费到付，这样合理吗？平台有没有统一的规则可以参考。',status:'online',time:'11-24 18:22',views:231,likes:33,likedBy:[],comments:[]},
+    {id:'po9',author:'工厂 D-0235',authorRole:'seller',qual:'ISO9001 · 平台已核验',region:'国内',category:'物流',type:'经验',title:'海运旺季订舱要提前多久',body:'旺季至少提前 21 天锁舱，否则甩柜风险高。我们会在平台订单页更新物流节点，买家可实时查看。',status:'online',time:'11-20 14:50',views:360,likes:47,likedBy:[],comments:[]},
+    {id:'po10',author:'James Wilson',authorRole:'buyer',power:'年采购 ¥600万+ · 已成交 9 单 · 复购率 70%',region:'中东',category:'小家电',type:'需求',title:'榨汁杯的中东插头规格怎么确认',body:'客户要中东插头和阿拉伯文说明书，想确认是否需要额外认证，欢迎有经验的工厂解答。',status:'online',time:'11-25 15:30',views:198,likes:29,likedBy:[],comments:[]},
+    {id:'po11',author:'工厂 E-0672',authorRole:'seller',qual:'FDA / CE · 平台已核验',region:'欧盟',category:'小家电',type:'解答',title:'贴牌 LOGO 的起订量怎么算',body:'丝印 500 套起，彩盒 1000 套起。我们支持在平台内确认样品，价格与交期都留痕。',status:'online',time:'11-23 09:10',views:145,likes:22,likedBy:[],comments:[]},
+    {id:'po12',author:'陈美玲',authorRole:'buyer',power:'年采购 ¥220万+ · 已成交 5 单 · 复购率 65%',region:'东南亚',category:'支付',type:'困惑',title:'平台资金托管会不会拖款？',body:'第一次用托管，担心确认收货后工厂迟迟拿不到钱。想了解放款节奏和纠纷怎么处理。',status:'online',time:'11-25 12:18',views:438,likes:58,likedBy:[],comments:[]},
+    {id:'po13',author:'工厂 A-0173',authorRole:'seller',qual:'CE / EN581 / BSCI · 平台已核验',region:'欧盟',category:'认证',type:'经验',title:'如何用检测报告建立第一份信任',body:'买家最怕的是口头承诺。我们把报告上传到平台由后台核验，买家看得到结论但看不到厂名，直到进入履约阶段。',status:'online',time:'11-19 10:00',views:390,likes:41,likedBy:[],comments:[]},
+    {id:'po14',author:'Daniel Weber',authorRole:'buyer',power:'年采购 ¥950万+ · 已成交 15 单 · 复购率 78%',region:'欧盟',category:'家具',type:'需求',title:'寻找可分批出货的折叠椅供应商',body:'客户要求分三批交付，首批 500 件试单。想知道哪家工厂支持分批且交期稳定。',status:'online',time:'11-24 11:45',views:275,likes:36,likedBy:[],comments:[]},
+    {id:'po15',author:'工厂 F-0388',authorRole:'seller',qual:'ISO9001 / SGS · 平台已核验',region:'国内',category:'物流',type:'解答',title:'分批出货在平台里怎么留痕',body:'每一批都在订单页更新节点，双方确认后走托管放款，避免口头约定说不清。',status:'online',time:'11-24 17:05',views:162,likes:25,likedBy:[],comments:[]},
+    {id:'po16',author:'Sophie Laurent',authorRole:'buyer',power:'年采购 ¥420万+ · 已成交 7 单 · 复购率 68%',region:'欧盟',category:'包装',type:'困惑',title:'法国市场的标签文字有什么要求',body:'听说法语标签必须本地化，包含材质和原产地。有经验的工厂能分享模板吗？',status:'online',time:'11-22 13:35',views:210,likes:31,likedBy:[],comments:[]},
+    {id:'po17',author:'工厂 G-0511',authorRole:'seller',qual:'BSCI / ISO9001 · 平台已核验',region:'国内',category:'认证',type:'经验',title:'BSCI 验厂准备清单（实测版）',body:'工资表、考勤、消防、化学品台账四块最常被问。提前三个月准备，别等到验厂周。',status:'online',time:'11-18 09:25',views:346,likes:44,likedBy:[],comments:[]},
+    {id:'po18',author:'Ryan Cooper',authorRole:'buyer',power:'年采购 ¥180万+ · 已成交 4 单 · 复购率 55%',region:'北美',category:'日用品',type:'需求',title:'瑜伽垫防滑测试按哪个标准',body:'客户要求提供防滑系数报告，想问工厂一般用什么测试方法和阈值。',status:'online',time:'11-25 14:10',views:132,likes:17,likedBy:[],comments:[]},
+    {id:'po19',author:'工厂 B-0428',authorRole:'seller',qual:'FDA / SGS / ISO9001 · 平台已核验',region:'国内',category:'日用品',type:'解答',title:'防滑测试我们一般这么做',body:'按客户指定标准做第三方检测，报告由平台代转。样品可先在平台内确认，避免来回寄样。',status:'online',time:'11-25 16:02',views:188,likes:28,likedBy:[],comments:[]},
+    {id:'po20',author:'林嘉怡',authorRole:'buyer',power:'年采购 ¥90万+ · 已成交 2 单 · 复购率 40%',region:'东南亚',category:'支付',type:'困惑',title:'第一次合作，怎么判断工厂靠不靠谱',body:'没有外贸经验，最怕付了钱拿不到货。平台的资质核验和托管具体能帮上什么忙？',status:'online',time:'11-25 17:40',views:264,likes:39,likedBy:[],comments:[
+      {id:'c5',author:'平台人工助理',role:'human',text:'建议先看工厂资质标签（平台已核验），再在平台内发样品需求；款项走托管，确认收货后才放款。',time:'11-25 18:10',status:'online'},
+      {id:'c6',author:'某用户',role:'buyer',text:'加我微信细聊',time:'11-25 18:30',status:'withdrawn'}]},
+  ],
+  /* ===== 增值服务：订阅层（工具）+ 增值层（按需服务）===== */
+  services:[
+    {id:'s_quote', kind:'sub', name:'智能报价模板', icon:'📋', price:99, unit:'/月', cat:'工具订阅',
+     desc:'按品类与市场的历史成交数据生成规范报价单，自动带出认证、交期与包装条款，把报价从数小时压到十几分钟。',
+     fit:'适合：没有外贸单证经验的工厂 / 想统一报价格式的团队', boundary:'工具辅助，报价内容由你确认，平台不对报价真实性背书。', on:true},
+    {id:'s_translate', kind:'sub', name:'多语翻译与术语库', icon:'🌐', price:79, unit:'/月', cat:'工具订阅',
+     desc:'询盘沟通室自动互译 8 种语言，沉淀你的行业术语库，避免"检测报告""交期"等专业词被机翻错。',
+     fit:'适合：对接非英语市场（欧盟/中东/日韩）的工厂', boundary:'机器翻译供参考，关键条款建议人工助理复核。', on:true},
+    {id:'s_follow', kind:'sub', name:'跟进提醒助手', icon:'⏰', price:59, unit:'/月', cat:'工具订阅',
+     desc:'买家 24 小时未回、报价未确认、交期临近自动提醒，并同步人工助理介入，减少"询盘来了接不住"。',
+     fit:'适合：一人身兼多职、容易漏跟的工厂', boundary:'仅提醒，不代替你与买家沟通。', on:true},
+    {id:'s_struct', kind:'sub', name:'需求结构化助手', icon:'🧩', price:69, unit:'/月', cat:'工具订阅',
+     desc:'把买家口述式需求拆成规格、数量、认证、交期、预算 five 字段，直接生成可报价的结构化需求单。',
+     fit:'适合：买家需求零散、来回确认成本高的场景', boundary:'结构化结果需买卖双方确认后才进入报价。', on:true},
+    {id:'s_cert', kind:'once', name:'认证对接服务', icon:'📜', price:1200, unit:'/次', cat:'增值服务',
+     desc:'按目标市场与品类梳理所需认证，对接第三方检测/认证机构并代转材料，平台留存核验结论。',
+     fit:'适合：首次进入欧盟/北美市场、不清楚 CE/FDA 等要求的工厂', boundary:'平台只做对接与材料代转，不承诺"包过"，认证结论以官方机构为准。', on:true},
+    {id:'s_tax', kind:'once', name:'退税咨询', icon:'🧾', price:800, unit:'/次', cat:'增值服务',
+     desc:'梳理出口退税所需单证与流程节点，给出资料清单与办理路径，帮工厂少跑弯路。',
+     fit:'适合：有出口但没系统办理过退税的工厂', boundary:'只做咨询与资料梳理，不代办、不垫资、不碰退税款项（合规红线）。', on:true},
+    {id:'s_forwarder', kind:'once', name:'货代匹配', icon:'🚢', price:600, unit:'/次', cat:'增值服务',
+     desc:'按目的港、品类与交期匹配合作货代，比价并同步运单节点到物流中心，双方实时可见。',
+     fit:'适合：没有稳定货代、旺季订舱难的工厂', boundary:'平台匹配并代转运单，运费与责任以货代合同为准。', on:true},
+    {id:'s_qc', kind:'once', name:'第三方质检', icon:'🔬', price:1500, unit:'/次', cat:'增值服务',
+     desc:'对接第三方验货机构，按约定标准出货前验货，报告平台留痕，作为托管放款的参考依据。',
+     fit:'适合：首次合作、买家要求验厂或出货前验货的订单', boundary:'质检由第三方机构执行并出具报告，平台不代替质检结论。', on:true}
+  ],
+  subscriptions:[
+    {id:'sub1', svcId:'s_quote', who:'seller', whoName:'宁波永佳家具', price:99, from:'11-01', to:'11-30', status:'active'},
+    {id:'sub2', svcId:'s_translate', who:'seller', whoName:'宁波永佳家具', price:79, from:'11-01', to:'11-30', status:'active'},
+    {id:'sub3', svcId:'s_follow', who:'buyer', whoName:'Alex Muller', price:59, from:'11-01', to:'11-30', status:'active'}
+  ],
+  tickets:[
+    {id:'t1', svcId:'s_cert', who:'seller', whoName:'宁波永佳家具', price:1200, time:'11-25 09:30', status:'doing',
+     note:'需要欧盟 EN581 检测报告对接', steps:[
+       {t:'11-25 09:30',s:'工厂提交申请',done:true},
+       {t:'11-25 10:00',s:'人工助理受理并核对品类',done:true},
+       {t:'—',s:'对接第三方检测机构',done:false},
+       {t:'—',s:'报告回传平台并代转买家',done:false}]},
+    {id:'t2', svcId:'s_qc', who:'buyer', whoName:'Alex Muller', price:1500, time:'11-24 14:20', status:'wait',
+     note:'订单 o3 出货前验货', steps:[
+       {t:'11-24 14:20',s:'买家提交申请',done:true},
+       {t:'—',s:'管理员受理并匹配质检机构',done:false},
+       {t:'—',s:'验货报告回传并留痕',done:false}]}
+  ],
+  config:{rate:3,escrow:true,assist:true}
+};
+function load(){try{const s=localStorage.getItem(KEY);if(s)return JSON.parse(s)}catch(e){}return JSON.parse(JSON.stringify(seed))}
+let S=load();
+function save(){localStorage.setItem(KEY,JSON.stringify(S))}
+function toast(t){const r=$('#toastRoot');r.innerHTML='<div class="toast">'+t+'</div>';setTimeout(()=>r.innerHTML='',2200)}
+
+/* ============ 端与导航 ============ */
+const PORTS={
+  buyer:{name:'海外买家',who:'Alex Muller',avatar:'AL',nav:[
+    ['home','🏠','工作台'],['market','🧭','产品广场'],['myneed','📝','我的需求'],['inq','💬','询盘沟通室'],['quotes','📨','收到的报价'],['inbox','📥','收件箱'],['order','📦','订单跟踪'],['logistics','🚚','物流中心'],['services','🛠️','增值服务'],['cert','🔎','资质检索'],['community','🌐','社区研究场']]},
+  seller:{name:'工厂商家',who:'宁波永佳家具',avatar:'永',nav:[
+    ['home','🏠','工作台'],['products','🏷️','我的产品'],['market','🧭','需求广场'],['inq','💬','询盘管理'],['myquotes','📨','我的报价'],['inbox','📥','收件箱'],['order','📦','订单管理'],['logistics','🚚','物流中心'],['services','🛠️','增值服务'],['earn','💰','收益明细'],['cert','🔎','资质检索'],['community','🌐','社区研究场']]},
+  admin:{name:'平台管理员',who:'平台管理员',avatar:'管',nav:[
+    ['home','📊','数据看板'],['users','👥','用户审核'],['content','🗂️','内容审核'],['anon','🔒','匿名映射'],['orders','📋','订单与佣金'],['logistics','🚚','物流看板'],['services','🛠️','服务管理'],['community','🌐','社区管理'],['config','⚙️','规则设置']]}
+};
+let port='buyer', page='home', postId=null;
+const cf={kw:'',cat:'全部',type:'全部',role:'全部',sort:'最新'};
+function switchPort(p){port=p;page='home';chatId=null;postId=null;document.body.dataset.port=p;
+  document.querySelectorAll('#portSwitch button').forEach(b=>b.classList.toggle('active',b.dataset.port===p));
+  $('#whoName').textContent=PORTS[p].who;$('#avatar').textContent=PORTS[p].avatar;
+  updateLangUI();render()}
+function go(p){page=p;if(p!=='inq')chatId=null;if(p!=='post')postId=null;render()}
+function closeChat(){chatId=null;go('inq')}
+document.querySelectorAll('#portSwitch button').forEach(b=>b.onclick=()=>switchPort(b.dataset.port));
+
+function renderNav(){let h='<div class="side-title">'+PORTS[port].name+' · 工作台</div>';
+  PORTS[port].nav.forEach(([k,ico,label])=>{
+    let badge='';
+    if(port==='buyer'&&k==='inq'){let n=S.inquiries.filter(i=>i.status==='active').length;if(n)badge='<span class="nav-badge">'+n+'</span>'}
+    if(port==='seller'&&k==='inq'){let n=S.inquiries.filter(i=>i.toReal===PORTS.seller.who&&i.status==='active').length;if(n)badge='<span class="nav-badge">'+n+'</span>'}
+    if(port==='admin'&&k==='users'){let n=S.users.filter(u=>u.status==='pending').length;if(n)badge='<span class="nav-badge">'+n+'</span>'}
+    if(k==='inbox'){let n=(S.inbox||[]).filter(m=>m.to===port&&!m.read).length;if(n)badge='<span class="nav-badge">'+n+'</span>'}
+    if(k==='quotes'){let n=(S.quotes||[]).filter(q=>q.status==='pending'&&(S.needs.find(x=>x.id===q.needId)||{}).buyer===PORTS.buyer.who).length;if(n)badge='<span class="nav-badge">'+n+'</span>'}
+    if(k==='myquotes'){let n=(S.quotes||[]).filter(q=>q.status==='pending'&&q.fromReal===PORTS.seller.who).length;if(n)badge='<span class="nav-badge">'+n+'</span>'}
+    if(port==='admin'&&k==='content'){let n=S.needs.filter(n=>n.status==='pending').length+S.products.filter(p=>p.status==='pending').length;if(n)badge='<span class="nav-badge">'+n+'</span>'}
+    h+='<button class="nav-item '+(page===k?'active':'')+'" onclick="go(\''+k+'\')"><span class="ico">'+ico+'</span>'+label+badge+'</button>'});
+  h+='<div class="side-foot">演示数据保存在本机浏览器<br>刷新不会丢失 · 可点右上角重置</div>';
+  $('#sidebar').innerHTML=h}
+
+function head(title,desc,action){return '<div class="page-head"><div><h1>'+title+'</h1><p>'+desc+'</p></div><div class="spacer"></div>'+(action||'')+'</div>'}
+function stats(arr){return '<div class="grid g4">'+arr.map(a=>'<div class="card stat"><div class="lab">'+a.l+'</div><div class="num">'+a.v+'</div><div class="sub">'+a.s+'</div><div class="dot" style="background:'+a.c+'"></div></div>').join('')+'</div>'}
+function empty(t){return '<div class="card empty"><div class="big">📭</div>'+t+'</div>'}
+
+/* =========================================================
+   买家端
+   ========================================================= */
+function buyerHome(){
+  let myNeeds=S.needs.filter(n=>n.buyer===PORTS.buyer.who);
+  let myInq=S.inquiries.filter(i=>i.from===PORTS.buyer.who);
+  let myOrders=S.orders.filter(o=>o.buyer===PORTS.buyer.who);
+  let h=head('买家工作台','发布采购需求 · 在沟通室里把询盘谈成订单','<button class="btn primary" onclick="openNeed()">＋ 发布采购需求</button>');
+  h+='<div class="notice">💡 <b>这个平台怎么用：</b>你发布需求 → 工厂来报价 → 你在沟通室里和工厂谈（AI 助理帮你整理要点、人工助理兜底）→ 谈成后签合同、钱放平台托管 → 收货确认后放款。全程不用你去找工厂邮箱。</div>';
+  h+=stats([
+    {l:'我的需求',v:myNeeds.length,s:'其中 '+myNeeds.filter(n=>n.status==='open').length+' 个正在匹配',c:'#1d4ed8'},
+    {l:'进行中询盘',v:myInq.filter(i=>i.status==='active').length,s:'AI + 人工助理已介入',c:'#0d9488'},
+    {l:'跟踪中订单',v:myOrders.length,s:'资金由平台托管',c:'#d97706'},
+    {l:'可浏览产品',v:S.products.filter(p=>p.status==='online').length,s:'已通过资质审核',c:'#059669'}]);
+  h+='<div class="grid g2" style="margin-top:16px">';
+  h+='<div class="card pad"><h3 class="section-t"><span class="bar"></span>推荐产品</h3>';
+  S.products.filter(p=>p.status==='online').slice(0,3).forEach(p=>{h+='<div class="item"><div class="item-top"><div><div class="item-title">'+p.name+'</div>'+imgHtml(p.images)+'<div class="small muted"><span class="tag t-teal">身份匿名</span> '+p.factory+' · MOQ '+p.moq+'</div></div><div class="right"><div class="strong">'+p.price+'</div><span class="tag t-green">已审核</span></div></div><div class="item-actions"><button class="btn sm" onclick="quickInq(\''+p.id+'\')">发起询盘</button></div></div>'});
+  h+='</div><div class="card pad"><h3 class="section-t"><span class="bar"></span>我的需求进度</h3>';
+  if(!myNeeds.length)h+='<div class="empty small">还没有发布需求</div>';
+  myNeeds.forEach(n=>{h+='<div class="item"><div class="item-title">'+n.title+'</div><div class="item-meta"><span>'+n.buyer+'</span><span>'+n.time+'</span><span class="tag '+(n.status==='open'?'t-blue':'t-gray')+'">'+(n.status==='open'?'匹配中':'已处理')+'</span></div></div>'});
+  h+='</div></div>';return h}
+
+var mktBuyer={kw:'',cat:'全部'},mktSeller={kw:'',market:'全部'};
+function resetBuyer(){mktBuyer={kw:'',cat:'全部'};render()}
+function resetSeller(){mktSeller={kw:'',market:'全部'};render()}
+function buyerPower(name){return { 'Alex Muller':'年采购 ¥800万+ · 已成交 12 单','Sarah Chen':'年采购 ¥300万+ · 已成交 6 单','Ahmed Khan':'年采购 ¥220万+ · 已成交 5 单' }[name]||'购买力待核验'}
+function buyerProductList(){
+  var list=S.products.filter(function(p){return p.status==='online'});
+  if(mktBuyer.kw){var k=mktBuyer.kw.toLowerCase();list=list.filter(function(p){return (p.name+p.category+p.desc+p.factory).toLowerCase().indexOf(k)>=0})}
+  if(mktBuyer.cat!=='全部')list=list.filter(function(p){return p.category===mktBuyer.cat});
+  if(!list.length)return '<div class="empty"><div class="big">🔍</div>没有匹配的产品，换个关键词试试</div>';
+  return '<div class="grid g3">'+list.map(function(p){
+    return '<div class="card pad">'+imgHtml(p.images)+'<div class="item-title">'+p.name+'</div>'+
+      '<div class="small muted" style="margin:4px 0 10px"><span class="tag t-teal">身份匿名</span> '+p.factory+' · '+p.category+'</div>'+
+      '<div class="strong" style="color:var(--brand);font-size:17px">'+p.price+'</div><div class="small muted">MOQ '+p.moq+'</div>'+
+      '<p class="small" style="min-height:42px">'+p.desc+'</p>'+
+      '<button class="btn sm primary" onclick="quickInq(\''+p.id+'\')">发起询盘</button></div>'
+  }).join('')+'</div>'
+}
+function applyBuyerMarket(){$('#buyerMarketList').innerHTML=buyerProductList()}
+function buyerMarket(){
+  var h=head('产品广场','找工厂：这里只展示通过资质审核的工厂产品，工厂身份自动匿名，谈生意全程留在平台内',
+    '<button class="btn primary" onclick="openNeed()">＋ 发布我的需求</button>');
+  h+='<div class="notice">你有两种找货方式：① 在下面挑产品直接发起询盘；② <b>发布采购需求</b>，让工厂主动来报价。<button class="btn sm" style="margin-left:8px" onclick="go(\'myneed\')">查看我的需求</button></div>';
+  h+='<div class="notice warn">🚫 平台规则：不得以任何方式留下微信 / WhatsApp / 邮箱 / 电话。工厂名字被搜到后绕开平台，就会失去托管与售后保障，对你反而不利。</div>';
+  h+='<h3 class="section-t"><span class="bar"></span>在售产品 <span class="small muted" style="font-weight:500">（'+S.products.filter(function(p){return p.status==='online'}).length+' 件）</span></h3>';
+  h+='<div class="card pad" style="margin-bottom:14px"><div class="filter-bar" style="margin:0">'+
+    '<input value="'+mktBuyer.kw+'" placeholder="搜索产品名、品类、资质、工厂代号" oninput="mktBuyer.kw=this.value;applyBuyerMarket()">'+
+    '<select onchange="mktBuyer.cat=this.value;applyBuyerMarket()"><option>全部</option>'+['家具','日用品','小家电','服装','其他'].map(function(x){return '<option '+(mktBuyer.cat===x?'selected':'')+'>'+x+'</option>'}).join('')+'</select>'+
+    '<button class="btn sm" onclick="resetBuyer()">重置</button></div></div>';
+  h+='<div id="buyerMarketList">'+buyerProductList()+'</div>';
+  return h
+}
+
+function buyerNeed(){
+  let mine=S.needs.filter(n=>n.buyer===PORTS.buyer.who);
+  let h=head('我的需求','你发布的需求，工厂可来报价；状态由平台同步','<button class="btn primary" onclick="openNeed()">＋ 新需求</button>');
+  if(!mine.length)return h+empty('还没有需求，点右上角发布第一条');
+  h+='<div class="card">';mine.forEach(n=>{
+    h+='<div class="item"><div class="item-top"><div><div class="item-title">'+n.title+'</div>'+imgHtml(n.images)+'<div class="item-meta"><span>'+n.category+'</span><span>'+n.qty+'</span><span>'+n.market+'</span><span>'+n.time+'</span><span class="tag '+(n.status==='open'?'t-blue':'t-gray')+'">'+(n.status==='open'?'匹配中':'已处理')+'</span></div><div class="item-desc">'+n.detail+'</div></div></div><div class="item-actions"><button class="btn sm" onclick="go(\'inq\')">查看询盘 ('+n.quotes.length+')</button><button class="btn sm danger" onclick="closeNeed(\''+n.id+'\')">关闭需求</button></div></div>'});
+  h+='</div>';return h}
+
+function buyerInq(){
+  let list=S.inquiries.filter(i=>i.from===PORTS.buyer.who||i.to===PORTS.buyer.who);
+  let h=head('询盘沟通室','每一条询盘都有 AI 助理整理要点、人工助理兜底；出现违规留联系方式会被系统拦截','');
+  if(!list.length)return h+empty('还没有询盘，去产品广场发起一条');
+  h+='<div class="chat-wrap"><div class="card"><div class="pad" style="border-bottom:1px solid var(--line)"><div class="strong">选择会话</div><div class="small muted">共 '+list.length+' 条询盘</div></div>';
+  list.forEach(i=>{h+='<div class="item" style="cursor:pointer" onclick="openChat(\''+i.id+'\')"><div class="item-title">'+inqTitle(i)+' · '+i.to+'</div><div class="item-meta"><span class="tag '+(i.status==='deal'?'t-green':i.status==='closed'?'t-gray':'t-teal')+'">'+sessionStatus(i.status||'active')+'</span><span>'+i.time+'</span><span>'+i.messages.length+' 条消息</span></div></div>'});
+  h+='</div><div class="card rule-panel"><h3 class="section-t"><span class="bar"></span>沟通规则</h3><div class="rule-line">✅ 所有报价、样品、合同在平台内留痕</div><div class="rule-line">✅ AI 助理自动提炼需求要点，减少来回确认</div><div class="rule-line">✅ 人工助理在关键节点介入，帮你盯进度</div><div class="rule-line">🚫 禁止留微信 / WhatsApp / 邮箱 / 电话</div><div class="rule-line">🚫 禁止引导私下交易，系统会提醒并拦截</div><div class="notice ok" style="margin-top:12px">为什么不去找联系方式？因为这里的合同、托管、物流和售后是一整套。绕开平台，你失去的是资金保障和纠纷处理。</div></div></div>';return h}
+
+function buyerOrder(){
+  let list=S.orders.filter(o=>o.buyer===PORTS.buyer.who);
+  let h=head('订单跟踪','下单填地址 → 付定金 → 平台发货 → 签收前付尾款；物流双方实时可见、资金平台托管','');
+  h+='<div class="notice">📦 <b>六步履约流程：</b>'+STAGE_LABEL.join(' → ')+'。你只需配合填地址与付两笔款，中间的发货、物流由平台与合作物流负责。</div>';
+  if(!list.length)return h+empty('还没有订单');
+  list.forEach(o=>{
+    var st=fulfillStage(o),acts='';
+    if(st===0)acts='<button class="btn sm primary" onclick="openBuyerAddr(\''+o.id+'\')">📍 填写收货地址</button>';
+    else if(st===2)acts='<button class="btn sm primary" onclick="payDeposit(\''+o.id+'\')">💰 支付定金 '+money(o.deposit)+'（30%）</button>';
+    else if(st===4)acts='<button class="btn sm primary" onclick="payBalance(\''+o.id+'\')">✅ 支付尾款 '+money(o.balance)+'（70%）并签收</button>';
+    else if(st===5)acts='<span class="tag t-green">🎉 订单已完成 · 平台已放款</span>';
+    else acts='<span class="small muted">'+(st===1?'等待人工助理与商家交接发货地址…':'合作物流运输中，节点实时更新…')+'</span>';
+    h+='<div class="card pad" style="margin-bottom:14px">'+
+      '<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px"><div><div class="item-title">'+needTitle(o.inquiryId&&S.inquiries.find(i=>i.id===o.inquiryId)?.needId||'')+' · '+o.factory+'</div><div class="small muted">订单号 '+o.id+' · '+o.time+'</div></div><div class="right"><div class="strong" style="font-size:18px">'+money(o.amount)+'</div><span class="tag '+(st===5?'t-green':'t-amber')+'">'+statusName(o.fulfillStatus||o.status)+'</span></div></div>'+
+      '<div class="strong" style="color:var(--brand);margin-top:6px">'+STAGE_LABEL[st]+'</div>'+
+      fundsHtml(o)+
+      (o.buyerAddress?'<div class="small" style="margin-top:4px">📍 我的收货地址：'+o.buyerAddress+'</div>':'')+
+      (o.shipAddress?'<div class="small muted" style="margin-top:4px">📦 发货地（平台代转）：'+o.shipAddress+'</div>':'')+
+      carrierHtml(o)+
+      '<h3 class="section-t" style="margin-top:16px"><span class="bar"></span>物流进程 · 合作物流实时回传（双方同步可见）</h3>'+
+      trackHtml(o)+
+      '<div class="item-actions">'+acts+' <button class="btn sm" onclick="toast(\'已通知人工助理跟进该订单\')">呼叫人工助理</button></div></div>'
+  });return h}
+
+/* =========================================================
+   地区进出口资质检索（演示知识库，需以官方最新法规为准）
+   ========================================================= */
+const CERT_DATA=[
+  {name:'CE 标志（LVD / EMC）',region:'欧盟',cats:['通用','小家电'],level:'强制',docs:['符合性声明 DoC','技术文件 TCF','第三方检测报告（适用时）'],tip:'电子电器与部分机械产品进入欧盟的准入标志；需由制造商或授权代表签署符合性声明。',time:'4–8 周'},
+  {name:'RoHS 2.0 有害物质限制',region:'欧盟',cats:['通用','小家电'],level:'强制',docs:['材料均质检测报告','RoHS 符合性声明'],tip:'电子电气设备需限制铅、镉、邻苯等 10 类物质；建议供应商提供原材料声明。',time:'2–3 周'},
+  {name:'REACH SVHC 高关注物质',region:'欧盟',cats:['通用','家具','日用品'],level:'强制',docs:['SVHC 筛查报告','物质声明'],tip:'含量超过 0.1% 需向下游通报；家具纺织品 与涂层常被抽查。',time:'2–4 周'},
+  {name:'EN581 户外家具测试',region:'欧盟',cats:['家具'],level:'常见',docs:['EN581 检测报告','结构安全测试'],tip:'户外桌椅常用测试标准，买家常要求提供；常规 7–10 个工作日。',time:'7–10 工作日'},
+  {name:'EPR 包装回收注册',region:'欧盟',cats:['通用','包装'],level:'强制',docs:['包装材料声明','EPR 注册号','回收比例说明'],tip:'德国、法国等国要求卖家完成包装回收注册，跨境电商平台会核验注册号。',time:'2–6 周'},
+  {name:'WEEE 电子回收注册',region:'欧盟',cats:['小家电'],level:'强制',docs:['WEEE 注册号','回收方案说明'],tip:'电子类产品需在目标国完成废弃电子设备回收注册。',time:'2–6 周'},
+  {name:'FDA 食品接触材料',region:'美国',cats:['食品接触','日用品'],level:'强制',docs:['FDA 21 CFR 测试报告','材质声明'],tip:'与食品接触的材质需符合 FDA 要求；注意报告与实物材质一致。',time:'2–4 周'},
+  {name:'FCC 电磁兼容',region:'美国',cats:['小家电'],level:'强制',docs:['FCC 测试报告','符合性声明'],tip:'含无线或数字电路的电子产品需通过 FCC 认证，标签需标注。',time:'3–5 周'},
+  {name:'CPSC / CPSIA 消费品安全',region:'美国',cats:['通用','家具','日用品'],level:'常见',docs:['第三方检测报告','追溯标签'],tip:'儿童用品与家具有额外要求；需保留生产批次追溯信息。',time:'2–4 周'},
+  {name:'UL / ETL 安全认证',region:'美国',cats:['小家电'],level:'建议',docs:['安全测试报告','工厂检查记录'],tip:'非联邦强制，但北美买家和渠道常把它作为准入条件。',time:'4–8 周'},
+  {name:'SASO / SABER 产品符合性',region:'中东',cats:['通用','小家电','家具'],level:'强制',docs:['SABER 平台申请','PCoC 证书','SCoC 装运证书'],tip:'沙特需通过 SABER 系统申请产品与批次符合性证书，出货前完成。',time:'2–4 周'},
+  {name:'ECAS 符合性认证',region:'中东',cats:['通用','小家电'],level:'强制',docs:['ECAS 申请表','测试报告','阿文标签样张'],tip:'阿联酋及部分海湾国家要求，需与阿文标签一并提交。',time:'3–5 周'},
+  {name:'阿拉伯文标签与说明书',region:'中东',cats:['通用','小家电','食品接触'],level:'强制',docs:['阿文标签样张','说明书排版稿'],tip:'标签需包含品名、产地、材质、警示语；建议由平台代转样张给买家确认。',time:'1–2 周'},
+  {name:'SIRIM 认证',region:'东南亚',cats:['通用','小家电'],level:'强制',docs:['SIRIM 测试报告','进口许可'],tip:'马来西亚对电器与部分建材要求 SIRIM 认证。',time:'4–6 周'},
+  {name:'SNI 强制标准',region:'东南亚',cats:['通用','小家电'],level:'强制',docs:['SNI 证书','工厂审核记录'],tip:'印尼对多类产品实施 SNI 强制标准，需在本地代表配合办理。',time:'6–10 周'},
+  {name:'PSE 电气用品安全',region:'日韩',cats:['小家电'],level:'强制',docs:['PSE 测试报告','菱形/圆形标志备案'],tip:'日本对电气用品实行 PSE 制度，特定产品需第三方机构认证。',time:'4–8 周'},
+  {name:'KC 认证',region:'日韩',cats:['通用','小家电'],level:'强制',docs:['KC 测试报告','韩文标签'],tip:'韩国对电器与部分消费品要求 KC 标志，需本地代理人。',time:'4–8 周'},
+  {name:'UKCA 标志',region:'英国',cats:['通用','小家电'],level:'强制',docs:['UK 符合性声明','技术文件'],tip:'英国市场已启用 UKCA；部分情况仍可认可 CE，需按最新规则判断。',time:'4–8 周'},
+  {name:'RCM 合规标志',region:'澳洲',cats:['通用','小家电'],level:'强制',docs:['电气安全报告','EMC 报告','RCM 注册'],tip:'澳大利亚与新西兰要求 RCM 注册，进口商需在当地登记。',time:'4–8 周'},
+  {name:'ISO9001 质量管理体系',region:'通用',cats:['通用','家具','日用品','小家电'],level:'建议',docs:['体系证书','年审记录'],tip:'买家判断工厂管理能力的基础信号，虽非法定准入但能显著提升可信度。',time:'8–12 周'},
+  {name:'BSCI / Sedex 社会责任验厂',region:'通用',cats:['通用','家具','服装'],level:'建议',docs:['验厂报告','整改记录'],tip:'欧美品牌客户常要求；工厂需准备考勤、工资、消防与化学品台账。',time:'4–8 周'},
+  {name:'原产地证 / 提单 / 装箱单',region:'通用',cats:['通用'],level:'常见',docs:['CO / FORM E 等原产地证','提单','装箱单','商业发票'],tip:'清关基础单据；不同自贸协定对应不同原产地证形式。',time:'1–3 天'}
+];
+var certFilter={region:'全部',cat:'全部',kw:''};
+function certMatches(){
+  return CERT_DATA.filter(function(c){
+    if(certFilter.region!=='全部'&&c.region!==certFilter.region&&c.region!=='通用')return false;
+    if(certFilter.cat!=='全部'&&c.cats.indexOf(certFilter.cat)<0&&c.cats.indexOf('通用')<0)return false;
+    if(certFilter.kw){var k=certFilter.kw.toLowerCase();if((c.name+c.region+c.tip+c.docs.join(' ')).toLowerCase().indexOf(k)<0)return false}
+    return true
+  })
+}
+function applyCertFilter(){$('#certList').innerHTML=certResultHtml()}
+function resetCertFilter(){certFilter={region:'全部',cat:'全部',kw:''};render()}
+function certResultHtml(){
+  var list=certMatches();
+  if(!list.length)return '<div class="empty" style="padding:24px">没有匹配的资质条目，换个地区或关键词试试</div>';
+  return list.map(function(c){
+    var lv=c.level==='强制'?'t-rose':c.level==='常见'?'t-amber':'t-blue';
+    return '<div class="card pad" style="margin-bottom:12px"><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">'+
+      '<b style="font-size:14px">'+c.name+'</b><span class="tag '+lv+'">'+c.level+'</span><span class="tag t-gray">'+c.region+'</span>'+
+      '<span class="small muted" style="margin-left:auto">办理周期：'+c.time+'</span></div>'+
+      '<div class="small" style="margin-top:10px;color:var(--ink2)">'+c.tip+'</div>'+
+      '<div class="id-tags" style="margin-top:10px">'+c.docs.map(function(d){return '<span class="tag t-teal">'+d+'</span>'}).join('')+'</div>'+
+      '<div class="item-actions"><button class="btn sm" onclick="discussCert(\''+c.name+'\')">去社区讨论</button>'+
+      '<button class="btn sm" onclick="toast(\'已通知人工助理协助核对：'+c.name+'\')">咨询人工助理</button></div></div>'
+  }).join('')
+}
+function discussCert(name){cf.kw=name;cf.cat='全部';cf.type='全部';cf.role='全部';cf.sort='最新';go('community')}
+function certPage(){
+  var list=certMatches(),must=list.filter(function(c){return c.level==='强制'}).length;
+  var h=head('地区资质检索','按目标市场与品类查询常见进出口准入要求，先知道要准备什么再去谈订单','');
+  h+='<div class="notice warn">演示知识库：条目为常见做法梳理，<b>不构成法律或合规意见</b>。法规会更新，正式出货前请以目标国官方发布和买家要求为准，并由人工助理复核。</div>';
+  h+='<div class="card pad" style="margin-bottom:14px"><div class="filter-bar" style="margin:0">'+
+    '<select onchange="certFilter.region=this.value;applyCertFilter()"><option>全部</option>'+['欧盟','美国','中东','东南亚','日韩','英国','澳洲','通用'].map(function(x){return '<option '+(certFilter.region===x?'selected':'')+'>'+x+'</option>'}).join('')+'</select>'+
+    '<select onchange="certFilter.cat=this.value;applyCertFilter()"><option>全部</option>'+['通用','家具','小家电','日用品','食品接触','服装','包装'].map(function(x){return '<option '+(certFilter.cat===x?'selected':'')+'>'+x+'</option>'}).join('')+'</select>'+
+    '<input value="'+certFilter.kw+'" placeholder="搜索认证名称、文件或关键词" oninput="certFilter.kw=this.value;applyCertFilter()">'+
+    '<button class="btn sm" onclick="resetCertFilter()">重置</button></div>'+
+    '<div class="small muted" style="margin-top:10px">当前条件命中 <b>'+list.length+'</b> 项要求，其中强制 <b>'+must+'</b> 项</div></div>';
+  h+='<div id="certList">'+certResultHtml()+'</div>';
+  return h
+}
+
+/* =========================================================
+   社区研究场（买家端 / 商家端共用）
+   ========================================================= */
+function buyerCommunity(){return communityPage()}
+function sellerCommunity(){return communityPage()}
+
+function identityHtml(p){
+  if(p.authorRole==='seller'){
+    var tags=(p.qual||'平台已核验').split(' / ').map(function(x){return '<span class="tag t-green">✓ '+x+'</span>'}).join('');
+    return '<div class="id-card"><div class="id-line"><span class="tag t-teal">🏭 工厂 · 身份匿名</span><b>'+p.author+'</b><span class="small muted">真实厂名仅后台留存</span></div><div class="id-tags">'+tags+'</div></div>'
+  }
+  var powers=(p.power||'未核验').split(' · ').map(function(x){return '<span class="tag t-amber">'+x+'</span>'}).join('');
+  return '<div class="id-card"><div class="id-line"><span class="tag t-violet">🧾 买家 · 购买力标签</span><b>'+p.author+'</b><span class="small muted">'+(p.region||'—')+'</span></div><div class="id-tags">'+powers+'</div></div>'
+}
+function filteredPosts(){
+  var list=S.posts.filter(function(p){return p.status==='online'});
+  if(cf.kw){var k=cf.kw.toLowerCase();list=list.filter(function(p){return [p.title,p.body,p.author,p.qual||'',p.power||'',p.category,p.type,p.region].join(' ').toLowerCase().indexOf(k)>=0})}
+  if(cf.cat!=='全部')list=list.filter(function(p){return p.category===cf.cat});
+  if(cf.type!=='全部')list=list.filter(function(p){return p.type===cf.type});
+  if(cf.role!=='全部')list=list.filter(function(p){return p.authorRole===cf.role});
+  if(cf.sort==='最热')list.sort(function(a,b){return (b.likes+b.comments.length*2+b.views/20)-(a.likes+a.comments.length*2+a.views/20)});
+  if(cf.sort==='最多评论')list.sort(function(a,b){return b.comments.length-a.comments.length});
+  return list
+}
+function postCardHtml(p){
+  var body=p.body.length>62?p.body.slice(0,62)+'…':p.body;
+  var openComments=p.comments.filter(function(c){return c.status==='online'}).length;
+  return '<div class="post-card" onclick="openPostDetail(\''+p.id+'\')">'+
+    '<div class="item-meta" style="margin:0 0 6px"><span class="tag t-violet">'+p.type+'</span><span class="tag t-blue">'+p.category+'</span><span class="tag t-gray">'+(p.region||'—')+'</span></div>'+
+    '<div class="post-title">'+p.title+'</div><div class="post-excerpt">'+body+'</div>'+
+    identityHtml(p)+
+    '<div class="post-stats"><span>👍 '+p.likes+'</span><span>💬 '+openComments+'</span><span>👁 '+p.views+'</span><span>'+p.time+'</span><span style="margin-left:auto;color:var(--brand)">点击详情并互动 →</span></div></div>'
+}
+function postListHtml(){
+  var list=filteredPosts();
+  if(!list.length)return '<div class="empty"><div class="big">🔍</div>没有符合条件的帖子，换个关键词或筛选试试</div>';
+  return list.map(postCardHtml).join('')
+}
+function applyCommunityFilter(){$('#postList').innerHTML=postListHtml()}
+function resetCommunityFilter(){cf.kw='';cf.cat='全部';cf.type='全部';cf.role='全部';cf.sort='最新';render()}
+function rankList(list,unit){
+  if(!list.length)return '<div class="small muted">暂无数据</div>';
+  return list.slice(0,3).map(function(x,i){
+    return '<div class="rank-item" onclick="openPostDetail(\''+x.p.id+'\')"><span class="rank-num '+(i===0?'top':'')+'">'+(i+1)+'</span><span class="rank-name">'+x.name+'</span><span class="small muted">'+x.v+unit+'</span></div>'
+  }).join('')
+}
+function rankingsHtml(){
+  var online=S.posts.filter(function(p){return p.status==='online'});
+  var hot=online.slice().sort(function(a,b){return (b.likes+b.comments.length*2)-(a.likes+a.comments.length*2)}).map(function(p){return {p:p,name:p.title,v:p.likes+p.comments.length*2}});
+  function byRole(role){var m={};online.filter(function(p){return p.authorRole===role}).forEach(function(p){if(!m[p.author]||m[p.author].v<p.likes)m[p.author]={p:p,name:p.author+(role==='seller'?'（匿名）':''),v:p.likes}});return Object.keys(m).map(function(k){return m[k]}).sort(function(a,b){return b.v-a.v})}
+  return '<div class="grid g3" style="margin-bottom:16px">'+
+    '<div class="card rank-card"><h3 class="section-t"><span class="bar"></span>🔥 热门讨论榜</h3>'+rankList(hot,' 热度')+'</div>'+
+    '<div class="card rank-card"><h3 class="section-t"><span class="bar"></span>🏆 优质工厂榜</h3>'+rankList(byRole('seller'),' 赞')+'<div class="hint" style="margin-top:6px">按资质核验 + 社区好评排序</div></div>'+
+    '<div class="card rank-card"><h3 class="section-t"><span class="bar"></span>📈 活跃买家榜</h3>'+rankList(byRole('buyer'),' 赞')+'<div class="hint" style="margin-top:6px">按购买力与社区活跃度排序</div></div></div>'
+}
+function communityPage(){
+  var isB=port==='buyer';
+  var h=head('社区研究场',isB?'先看清工厂资质与买家购买力，再进沟通室谈生意':'展示资质与购买力，让买卖双方在社区先建立初步认识',
+    '<button class="btn primary" onclick="openPost()">＋ 发帖</button>');
+  h+='<div class="notice warn">这里是"研究场"：买家写需求与困惑，工厂写产品与解答。双方都能看到对方的可信标签（工厂资质 / 买家购买力），但禁止留联系方式和引流广告，违规内容由后台拦截或撤回。</div>';
+  h+=rankingsHtml();
+  h+='<h3 class="section-t"><span class="bar"></span>全部帖子 <span class="small muted" style="font-weight:500">共 '+filteredPosts().length+' 条</span></h3>';
+  h+='<div class="card"><div class="filter-bar" style="padding:14px;border-bottom:1px solid var(--line)">'+
+    '<input id="poSearch" value="'+cf.kw+'" placeholder="搜索标题、正文、作者、资质、标签…" oninput="cf.kw=this.value;applyCommunityFilter()">'+
+    '<select onchange="cf.cat=this.value;applyCommunityFilter()"><option>全部</option>'+['认证','家具','日用品','小家电','包装','物流','支付','其他'].map(function(x){return '<option '+(cf.cat===x?'selected':'')+'>'+x+'</option>'}).join('')+'</select>'+
+    '<select onchange="cf.type=this.value;applyCommunityFilter()"><option>全部</option>'+['需求','困惑','解答','经验'].map(function(x){return '<option '+(cf.type===x?'selected':'')+'>'+x+'</option>'}).join('')+'</select>'+
+    '<select onchange="cf.role=this.value;applyCommunityFilter()"><option value="全部">全部身份</option><option value="buyer" '+(cf.role==='buyer'?'selected':'')+'>买家</option><option value="seller" '+(cf.role==='seller'?'selected':'')+'>工厂</option></select>'+
+    '<select onchange="cf.sort=this.value;applyCommunityFilter()">'+['最新','最热','最多评论'].map(function(x){return '<option '+(cf.sort===x?'selected':'')+'>'+x+'</option>'}).join('')+'</select>'+
+    '<button class="btn sm" onclick="resetCommunityFilter()">重置</button></div>'+
+    '<div id="postList">'+postListHtml()+'</div></div>';
+  return h
+}
+
+/* ----- 帖子详情与互动 ----- */
+function openPostDetail(id){postId=id;page='post';render()}
+function backCommunity(){go('community')}
+function likePost(){
+  var p=S.posts.find(function(x){return x.id===postId});if(!p)return;
+  var me=port+'|'+PORTS[port].who;
+  if(p.likedBy.indexOf(me)>=0){p.likedBy=p.likedBy.filter(function(x){return x!==me});p.likes--}
+  else{p.likedBy.push(me);p.likes++}
+  save();render()
+}
+function addComment(){
+  var p=S.posts.find(function(x){return x.id===postId});if(!p)return;
+  var el=$('#cmtText'),v=el.value.trim();if(!v){toast('请输入评论内容');return}
+  var me=port==='buyer'?PORTS.buyer.who:anonOf(PORTS.seller.who);
+  p.comments.push({id:uid('c'),author:me,role:port,text:v,time:now(),status:'online'});
+  if(p.authorRole&&p.authorRole!==port)pushInbox(p.authorRole,p.author,'你的帖子有新回复：'+p.title,me+'：'+v,'post',p.id);
+  el.value='';save();render();toast('评论已发布，对方将在收件箱收到提醒')
+}
+function postDetail(){
+  var p=S.posts.find(function(x){return x.id===postId});if(!p){go('community');return ''}
+  var cs=p.comments.filter(function(c){return c.status==='online'});
+  var h=head('帖子详情 · '+p.title,'社区研究场 · 可点赞、评论互动，但禁止留外部联系方式',
+    '<button class="btn" onclick="backCommunity()">返回社区</button>');
+  h+='<div class="notice">'+identityHtml(p)+'</div>';
+  h+='<div class="card pad"><div class="item-meta" style="margin:0 0 8px"><span class="tag t-violet">'+p.type+'</span><span class="tag t-blue">'+p.category+'</span><span class="tag t-gray">'+(p.region||'—')+'</span><span>'+p.time+'</span></div>'+
+    '<div style="font-size:15px;font-weight:700;margin-bottom:10px">'+p.title+'</div><div style="color:var(--ink2);line-height:1.8">'+p.body+'</div>'+
+    '<div class="item-actions"><button class="btn sm primary" onclick="likePost()">👍 点赞 '+p.likes+'</button>'+
+    '<button class="btn sm" onclick="go(\'market\')">去'+(port==='buyer'?'产品广场':'需求广场')+'对接</button>'+
+    '<button class="btn sm" onclick="toast(\'已通知人工助理协助对接\')">呼叫人工助理</button></div></div>';
+  h+='<div class="card pad" style="margin-top:14px"><h3 class="section-t"><span class="bar"></span>互动讨论（'+cs.length+'）</h3>';
+  if(!cs.length)h+='<div class="empty" style="padding:20px">还没有评论，来留下第一条</div>';
+  cs.forEach(function(c){
+    h+='<div class="comment-item"><div class="comment-head"><span class="tag '+(c.role==='seller'?'t-teal':c.role==='human'?'t-amber':'t-violet')+'">'+
+      (c.role==='seller'?'工厂':c.role==='human'?'人工助理':'买家')+'</span><b>'+c.author+'</b><span class="small muted">'+c.time+'</span></div><div class="comment-body">'+c.text+'</div></div>'
+  });
+  h+='<div class="comment-input"><input id="cmtText" placeholder="写下你的看法或问题（禁止留联系方式）" onkeydown="if(event.key===\'Enter\')addComment()"><button class="btn primary" onclick="addComment()">发表评论</button></div>'+
+    '<div class="notice warn" style="margin-top:12px">评论会被平台留痕。若出现引流或违规内容，管理后台可单条撤回。</div></div>';
+  return h
+}
+
+/* ----- 收件箱 ----- */
+function pushInbox(to,from,title,body,link,ref){
+  S.inbox.unshift({id:uid('m'),to:to,from:from,title:title,body:body,time:now(),read:false,type:'message',link:link||'',ref:ref||''});save()
+}
+function openInboxItem(id){
+  var m=S.inbox.find(function(x){return x.id===id});if(!m)return;
+  m.read=true;save();
+  if(m.link==='post'&&m.ref)openPostDetail(m.ref);else if(m.link==='inq'&&m.ref){go('inq');openChat(m.ref)}else if(m.link)go(m.link);else render();
+  toast('已标记为已读')
+}
+function readAllInbox(){S.inbox.forEach(function(m){if(m.to===port)m.read=true});save();render();toast('全部标为已读')}
+function inboxPage(){
+  var list=(S.inbox||[]).filter(function(m){return m.to===port});
+  var unread=list.filter(function(m){return !m.read}).length;
+  var h=head('收件箱','系统通知、社区回复、询盘与订单提醒都在这里','<button class="btn" onclick="readAllInbox()">全部标为已读</button>');
+  h+='<div class="notice">当前身份：<b>'+PORTS[port].who+'</b> · 未读 <b>'+unread+'</b> 条。对方在社区回复你的帖子时，会自动投递到这里。</div>';
+  if(!list.length)return h+empty('收件箱是空的');
+  h+='<div class="card">';list.forEach(function(m){
+    h+='<div class="inbox-item '+(m.read?'':'unread')+'" onclick="openInboxItem(\''+m.id+'\')"><span class="inbox-dot '+(m.read?'read':'')+'"></span>'+
+      '<div style="flex:1"><div style="font-weight:700;font-size:13px">'+m.title+'</div><div class="small muted">来自 '+m.from+' · '+m.time+'</div><div class="small" style="margin-top:5px;color:var(--ink2)">'+m.body+'</div></div>'+
+      '<span class="tag '+(m.type==='order'?'t-amber':m.type==='community'?'t-violet':'t-blue')+'">'+(m.type==='order'?'订单':m.type==='community'?'社区':'通知')+'</span></div>'
+  });return h+'</div>'
+}
+
+/* =========================================================
+   商家端
+   ========================================================= */
+function sellerHome(){
+  let mine=S.inquiries.filter(i=>i.toReal===PORTS.seller.who);
+  let myOrders=S.orders.filter(o=>o.factoryReal===PORTS.seller.who);
+  let h=head('工厂工作台','不用建外贸部：需求广场找客户，AI + 人工助理帮你把询盘谈成订单','<button class="btn primary" onclick="openProduct()">＋ 发布产品</button>');
+  h+='<div class="notice">💡 <b>免年费，成交才抽成。</b>平台收入来自成交后的履约设施费 + 工具订阅；把能力移交给你是为了降低你的门槛，不是靠你扩张来赚钱。<br>🔒 <b>身份自动匿名：</b>发布产品后系统自动生成代号（如「工厂 A-0173」），买家搜不到你的厂名和联系方式；真实信息只在平台后台留存，进入履约阶段才释放。</div>';
+  h+=stats([
+    {l:'待处理询盘',v:mine.filter(i=>i.status==='active').length,s:'人工助理已介入',c:'#c2410c'},
+    {l:'在售产品',v:S.products.filter(p=>p.realFactory===PORTS.seller.who&&p.status==='online').length,s:'均已通过资质审核',c:'#0d9488'},
+    {l:'进行中订单',v:myOrders.length,s:'资金托管保障',c:'#d97706'},
+    {l:'可报价需求',v:S.needs.filter(n=>n.status==='open').length,s:'来自海外买家',c:'#059669'}]);
+  h+='<div class="grid g2" style="margin-top:16px"><div class="card pad"><h3 class="section-t"><span class="bar"></span>最新买家需求</h3>';
+  S.needs.filter(n=>n.status==='open').slice(0,3).forEach(n=>{h+='<div class="item"><div class="item-title">'+n.title+'</div><div class="item-meta"><span>'+n.market+'</span><span>'+n.qty+'</span><span class="tag t-blue">可报价</span></div><div class="item-actions"><button class="btn sm primary" onclick="openQuote(\''+n.id+'\')">我要报价</button></div></div>'});
+  h+='</div><div class="card pad"><h3 class="section-t"><span class="bar"></span>我的询盘</h3>';
+  mine.forEach(i=>{h+='<div class="item"><div class="item-title">'+needTitle(i.needId)+'</div><div class="item-meta"><span>'+i.from+'</span><span class="tag '+(i.status==='deal'?'t-green':i.status==='closed'?'t-gray':'t-teal')+'">'+sessionStatus(i.status||'active')+'</span></div><div class="item-actions"><button class="btn sm" onclick="go(\'inq\')">进入沟通室</button></div></div>'});
+  h+='</div></div>';return h}
+
+function sellerProducts(){
+  let list=S.products.filter(p=>p.realFactory===PORTS.seller.who);
+  let h=head('我的产品','产品需通过资质审核才能上架，买家看到的都是可信信息','<button class="btn primary" onclick="openProduct()">＋ 发布产品</button>');
+  if(!list.length)return h+empty('还没有产品');
+  h+='<div class="card">';list.forEach(p=>{h+='<div class="item"><div class="item-top"><div><div class="item-title">'+p.name+'</div>'+imgHtml(p.images)+'<div class="item-meta"><span class="tag t-blue">'+p.category+'</span><span>MOQ '+p.moq+'</span><span class="tag t-teal">买家见到：'+p.factory+'</span><span>'+p.time+'</span><span class="tag '+(p.status==='online'?'t-green':'t-amber')+'">'+(p.status==='online'?'已上架':'待审核')+'</span></div><div class="item-desc">'+p.desc+'</div></div><div class="right strong">'+p.price+'</div></div></div>'});
+  h+='</div>';return h}
+
+function sellerNeedList(){
+  var list=S.needs.filter(function(n){return n.status==='open'});
+  if(mktSeller.kw){var k=mktSeller.kw.toLowerCase();list=list.filter(function(n){return (n.title+n.detail+n.category+n.market).toLowerCase().indexOf(k)>=0})}
+  if(mktSeller.market!=='全部')list=list.filter(function(n){return n.market===mktSeller.market});
+  if(!list.length)return '<div class="empty"><div class="big">🔍</div>没有匹配的采购需求，换个条件试试</div>';
+  return list.map(function(n){
+    var qs=(S.quotes||[]).filter(function(q){return q.needId===n.id&&q.fromReal===PORTS.seller.who});
+    return '<div class="item"><div class="item-top"><div style="flex:1"><div class="item-title">'+n.title+'</div>'+imgHtml(n.images)+
+      '<div class="item-meta"><span class="tag t-blue">'+n.category+'</span><span>数量 '+n.qty+'</span><span>市场 '+n.market+'</span><span>预算 '+n.budget+'</span><span>交期 '+n.delivery+'</span><span class="tag t-green">可报价</span></div>'+
+      '<div class="item-desc">'+n.detail+'</div>'+
+      '<div class="small muted" style="margin-top:8px"><span class="tag t-violet">🧾 '+n.buyer+'</span> '+buyerPower(n.buyer)+'</div>'+
+      (qs.length?'<div class="small" style="margin-top:6px;color:var(--amber)">你已报价 '+qs.length+' 次 · '+quoteStatus(qs[0].status)+'</div>':'')+
+      '</div></div><div class="item-actions"><button class="btn sm primary" onclick="openQuote(\''+n.id+'\')">我要报价</button>'+
+      '<button class="btn sm" onclick="certFilter.region=\''+(/德国|欧盟/.test(n.market)?'欧盟':/美国/.test(n.market)?'美国':/阿联酋|沙特|中东/.test(n.market)?'中东':'全部')+'\';go(\'cert\')">查目标市场资质</button>'+
+      '<span class="small muted">发布者：'+n.buyer+'</span></div></div>'
+  }).join('')
+}
+function applySellerMarket(){$('#sellerMarketList').innerHTML=sellerNeedList()}
+function sellerMarket(){
+  var h=head('需求广场','找订单：这里只展示买家发布的采购需求，报价需买家接受后才会开启沟通室',
+    '<button class="btn primary" onclick="openProduct()">＋ 发布产品</button>');
+  h+='<div class="notice">买家信息包含购买力标签（演示数据），帮助你判断是否值得报价。你也可以在社区研究场看买家过往需求与反馈。</div>';
+  h+='<div class="notice warn">🚫 报价与沟通都必须留在平台内：身份自动匿名、资质平台代转、款项走托管。站外联系方式会被系统拦截。</div>';
+  h+='<h3 class="section-t"><span class="bar"></span>采购需求 <span class="small muted" style="font-weight:500">（'+S.needs.filter(function(n){return n.status==='open'}).length+' 条）</span></h3>';
+  h+='<div class="card pad" style="margin-bottom:14px"><div class="filter-bar" style="margin:0">'+
+    '<input value="'+mktSeller.kw+'" placeholder="搜索需求标题、产品、市场、详情" oninput="mktSeller.kw=this.value;applySellerMarket()">'+
+    '<select onchange="mktSeller.market=this.value;applySellerMarket()"><option>全部</option>'+['德国','美国','阿联酋'].map(function(x){return '<option '+(mktSeller.market===x?'selected':'')+'>'+x+'</option>'}).join('')+'</select>'+
+    '<button class="btn sm" onclick="resetSeller()">重置</button></div></div>';
+  h+='<div class="card" id="sellerMarketList">'+sellerNeedList()+'</div>';
+  return h
+}
+
+function sellerInq(){
+  let list=S.inquiries.filter(i=>i.toReal===PORTS.seller.who);
+  let h=head('询盘管理','AI 助理帮你提炼买家关注点；人工助理帮你把关键问题补齐','');
+  if(!list.length)return h+empty('还没有询盘，去需求广场报价吧');
+  h+='<div class="card">';list.forEach(i=>{h+='<div class="item"><div class="item-title">'+inqTitle(i)+' · '+i.from+'</div><div class="item-meta"><span class="tag '+(i.status==='deal'?'t-green':i.status==='closed'?'t-gray':'t-teal')+'">'+sessionStatus(i.status||'active')+'</span><span>'+i.messages.length+' 条消息</span><span>'+i.time+'</span></div><div class="item-actions"><button class="btn sm primary" onclick="openChat(\''+i.id+'\')">进入沟通室</button><button class="btn sm" onclick="toast(\'已转交人工助理跟进\')">转人工助理</button></div></div>'});
+  h+='</div>';return h}
+
+function sellerOrder(){
+  let list=S.orders.filter(o=>o.factoryReal===PORTS.seller.who);
+  let h=head('订单管理','买家下单后人工助理立即交接；你只需提交发货地址，物流由平台合作方负责','');
+  h+='<div class="notice warn">🤝 <b>交接规则：</b>买家下完单后，平台人工助理会马上与你完成订单交接——核对发货地址、对接物流、同步运单。发货地址由平台脱敏后代转买家，全程无需你与买家直接交换联系方式。</div>';
+  if(!list.length)return h+empty('还没有订单，去沟通室与买家谈拢后发起订单');
+  list.forEach(o=>{
+    var st=fulfillStage(o),acts='';
+    if(st===1)acts='<button class="btn sm primary" onclick="openFactoryAddr(\''+o.id+'\')">📦 提交发货地址（平台代转）</button>';
+    else if(st===3)acts='<button class="btn sm" onclick="advanceTrack(\''+o.id+'\')">🔄 更新物流节点（模拟合作方回传）</button>';
+    else if(st===5)acts='<span class="tag t-green">🎉 已完成 · 平台已放款</span>';
+    else acts='<span class="small muted">'+(st===0?'等待买家填写收货地址…':st===2?'等待买家支付定金…':'买家签收前支付尾款中…')+'</span>';
+    h+='<div class="card pad" style="margin-bottom:14px">'+
+      '<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px"><div><div class="item-title">'+o.buyer+' · 订单 '+o.id+'</div><div class="small muted">发起时间 '+o.time+'</div></div><div class="right"><div class="strong" style="font-size:18px">'+money(o.amount)+'</div><span class="tag '+(st===5?'t-green':'t-amber')+'">'+statusName(o.fulfillStatus||o.status)+'</span></div></div>'+
+      '<div class="strong" style="color:var(--brand);margin-top:6px">'+STAGE_LABEL[st]+'</div>'+
+      handoverHtml(o)+
+      fundsHtml(o)+
+      (o.buyerAddress?'<div class="small" style="margin-top:4px">📍 买家收货地址（平台代转）：'+o.buyerAddress+'</div>':'<div class="small muted" style="margin-top:4px">📍 买家收货地址：待买家填写</div>')+
+      carrierHtml(o)+
+      '<h3 class="section-t" style="margin-top:16px"><span class="bar"></span>物流进程 · 合作物流实时回传（双方同步可见）</h3>'+
+      trackHtml(o)+
+      '<div class="item-actions">'+acts+'</div></div>'
+  });return h}
+
+function sellerEarn(){
+  let list=S.orders.filter(o=>o.factoryReal===PORTS.seller.who);
+  let total=list.reduce((a,o)=>a+o.amount,0),comm=list.reduce((a,o)=>a+o.commission,0);
+  let h=head('收益明细','平台不收年费；成交后按比例收取履约设施服务费','');
+  h+=stats([{l:'成交总额',v:money(total),s:'累计',c:'#c2410c'},{l:'平台服务费',v:money(comm),s:'按 '+S.config.rate+'% 计',c:'#d97706'},{l:'预计到账',v:money(total-comm),s:'托管放款后',c:'#059669'},{l:'年费',v:'¥0',s:'不收年费',c:'#0d9488'}]);
+  h+='<div class="card pad" style="margin-top:16px"><h3 class="section-t"><span class="bar"></span>收入从哪来（不是靠你扩张）</h3><div class="rule-line">① 履约设施费：订单成交后按比例收取，用于合同、托管、物流、纠纷处理</div><div class="rule-line">② 工具订阅：按需购买翻译、检测报告对接、报关辅助等工具，不强制</div><div class="rule-line">③ 能力移交：把 AI + 人工助理的方法沉淀给你，是为了降低使用门槛，不是收入主力</div><div class="notice ok" style="margin-top:12px">所以你不用担心"工厂扩张很慢，平台怎么赚钱"——平台不靠你扩张获利，靠的是每一笔真实成交的服务费。</div></div>';return h}
+
+/* =========================================================
+   管理后台
+   ========================================================= */
+function adminHome(){
+  let gmv=S.orders.reduce((a,o)=>a+o.amount,0),comm=S.orders.reduce((a,o)=>a+o.commission,0);
+  let h=head('平台数据看板','三端数据实时汇总 · 所有金额来自平台内成交','<button class="btn" onclick="resetData()">重置演示数据</button>');
+  h+='<div class="notice warn">⚠️ <b>真实性质提示：</b>当前所有数字都是演示数据，没有一条厂家原话、没有一笔真实成交。参赛或对外路演前，必须用访谈和陪跑记录替换。</div>';
+  h+=stats([
+    {l:'平台 GMV',v:money(gmv),s:'演示数据',c:'#6d28d9'},
+    {l:'累计佣金',v:money(comm),s:'按 '+S.config.rate+'% 收取',c:'#d97706'},
+    {l:'注册用户',v:S.users.length,s:'商家 '+S.users.filter(u=>u.type==='seller').length+' · 买家 '+S.users.filter(u=>u.type==='buyer').length,c:'#0d9488'},
+    {l:'待审核项',v:S.users.filter(u=>u.status==='pending').length+S.needs.filter(n=>n.status==='pending').length+S.products.filter(p=>p.status==='pending').length,s:'用户 / 需求 / 产品',c:'#e11d48'}]);
+  h+='<div class="grid g2" style="margin-top:16px"><div class="card pad"><h3 class="section-t"><span class="bar"></span>近 6 个月成交趋势（演示）</h3><div class="bars">';
+  [42,58,35,72,64,88].forEach((v,i)=>{h+='<div class="bar-col"><div class="bar-v">'+v+'</div><div class="bar '+(i>3?'l2':'')+'" style="height:'+v+'%"></div><div class="bar-l">'+(i+6)+'月</div></div>'});
+  h+='</div></div><div class="card pad"><h3 class="section-t"><span class="bar"></span>机制健康度（演示）</h3>';
+  [['询盘转订单率','38%','#6d28d9'],['平均响应时长','1.6 小时','#0d9488'],['跳单拦截','12 次','#e11d48'],['人工助理介入率','100%','#059669']].forEach(x=>{h+='<div class="item"><div style="display:flex;justify-content:space-between"><span class="small">'+x[0]+'</span><span class="strong">'+x[1]+'</span></div><div style="height:5px;background:#f1f5f9;border-radius:5px;margin-top:8px"><div style="height:5px;width:'+(40+Math.random()*50)+'%;background:'+x[2]+';border-radius:5px"></div></div></div>'});
+  h+='</div></div>';return h}
+
+function adminUsers(){
+  let h=head('用户审核','买家与商家都需要通过身份核验，避免虚假需求和虚假工厂','');
+  h+='<div class="card"><table><thead><tr><th>用户 / 机构</th><th>类型</th><th>身份信息</th><th>状态</th><th>注册时间</th><th>操作</th></tr></thead><tbody>';
+  S.users.forEach(u=>{h+='<tr><td><div class="strong">'+u.name+'</div></td><td><span class="tag '+(u.type==='buyer'?'t-blue':'t-teal')+'">'+(u.type==='buyer'?'买家':'商家')+'</span></td><td class="small muted">'+u.org+'</td><td><span class="tag '+(u.status==='active'?'t-green':'t-amber')+'">'+(u.status==='active'?'已通过':'待审核')+'</span></td><td class="small muted">'+u.time+'</td><td>'+(u.status==='pending'?'<button class="btn sm primary" onclick="auditUser(\''+u.id+'\',\'active\')">通过</button> <button class="btn sm danger" onclick="auditUser(\''+u.id+'\',\'rejected\')">拒绝</button>':'<span class="small muted">—</span>')+'</td></tr>'});
+  h+='</tbody></table></div>';return h}
+
+function adminContent(){
+  let h=head('内容审核','需求、产品、社区帖子都要过审；违规引流内容会被拦截','');
+  h+='<h3 class="section-t"><span class="bar"></span>待审核需求</h3><div class="card"><table><thead><tr><th>需求</th><th>发布者</th><th>时间</th><th>操作</th></tr></thead><tbody>';
+  let pn=S.needs.filter(n=>n.status==='pending');
+  if(!pn.length)h+='<tr><td colspan="4" class="muted center">无待审核需求</td></tr>';
+  pn.forEach(n=>{h+='<tr><td>'+n.title+'</td><td class="small">'+n.buyer+'</td><td class="small muted">'+n.time+'</td><td><button class="btn sm primary" onclick="auditNeed(\''+n.id+'\')">通过并上架</button></td></tr>'});
+  h+='</tbody></table></div>';
+  h+='<h3 class="section-t" style="margin-top:18px"><span class="bar"></span>待审核产品</h3><div class="card"><table><thead><tr><th>产品</th><th>工厂</th><th>时间</th><th>操作</th></tr></thead><tbody>';
+  let pp=S.products.filter(p=>p.status==='pending');
+  if(!pp.length)h+='<tr><td colspan="4" class="muted center">无待审核产品</td></tr>';
+  pp.forEach(p=>{h+='<tr><td>'+p.name+'</td><td class="small"><b>'+realOf(p.factory)+'</b><br><span class="muted">买家见到：'+p.factory+'</span></td><td class="small muted">'+p.time+'</td><td><button class="btn sm primary" onclick="auditProduct(\''+p.id+'\')">通过并上架</button></td></tr>'});
+  h+='</tbody></table></div>';
+  h+='<h3 class="section-t" style="margin-top:18px"><span class="bar"></span>社区内容</h3><div class="card"><table><thead><tr><th>标题</th><th>作者</th><th>状态</th><th>操作</th></tr></thead><tbody>';
+  S.posts.forEach(p=>{h+='<tr><td>'+p.title+'</td><td class="small">'+p.author+'</td><td><span class="tag '+(p.status==='online'?'t-green':'t-rose')+'">'+(p.status==='online'?'已通过':p.status==='withdrawn'?'已撤回':'已拦截')+'</span></td><td>'+(p.status==='online'?'<button class="btn sm danger" onclick="auditPost(\''+p.id+'\',\'rejected\')">下架</button>':'<button class="btn sm" onclick="auditPost(\''+p.id+'\',\'online\')">恢复</button>')+'</td></tr>'});
+  h+='</tbody></table></div>';return h}
+
+function adminOrders(){
+  let h=head('订单与佣金','资金托管 → 履约 → 确认收货 → 结算佣金','');
+  h+='<div class="card"><table><thead><tr><th>订单</th><th>买家</th><th>工厂</th><th>金额</th><th>佣金</th><th>状态</th><th>操作</th></tr></thead><tbody>';
+  S.orders.forEach(o=>{h+='<tr><td class="small strong">'+o.id+'</td><td class="small">'+o.buyer+'</td><td class="small"><b>'+realOf(o.factory)+'</b><br><span class="muted">买家见到：'+o.factory+'</span></td><td class="strong">'+money(o.amount)+'</td><td class="strong" style="color:var(--brand)">'+money(o.commission)+'</td><td><span class="tag t-amber">'+statusName(o.status)+'</span></td><td><button class="btn sm" onclick="toast(\'已通知人工助理跟进\')">跟进</button></td></tr>'});
+  h+='</tbody></table></div>';
+  h+='<div class="notice warn" style="margin-top:14px">合规红线：平台不得自建资金池、不得"二清"。真实系统中托管账户必须对接持牌支付机构或银行，这里的托管状态仅为演示字段。</div>';return h}
+
+function adminCommunity(){
+  var h=head('社区管理','审核帖子、撤回违规评论、删除内容；所有操作留痕可追溯','');
+  h+='<div class="notice warn">删除会移除整条帖子；撤回只让内容在前台不可见，记录仍保留在后台。评论区出现引流或违规内容时，建议只撤回单条评论。</div>';
+  h+='<h3 class="section-t"><span class="bar"></span>帖子管理（'+S.posts.length+'）</h3><div class="card"><table><thead><tr><th>标题</th><th>作者 / 身份</th><th>互动</th><th>状态</th><th>操作</th></tr></thead><tbody>';
+  S.posts.forEach(function(p){
+    var st=p.status==='online'?'已通过':p.status==='withdrawn'?'已撤回':'已拦截';
+    var cls=p.status==='online'?'t-green':p.status==='withdrawn'?'t-gray':'t-rose';
+    h+='<tr><td>'+p.title+'</td><td class="small">'+p.author+'<br><span class="muted">'+(p.authorRole==='seller'?'工厂（匿名）':'买家')+'</span></td><td class="small">👍 '+p.likes+' · 💬 '+p.comments.length+'</td>'+
+      '<td><span class="tag '+cls+'">'+st+'</span></td><td class="nowrap">'+
+      (p.status==='online'?'<button class="btn sm" onclick="withdrawPost(\''+p.id+'\')">撤回</button>':'<button class="btn sm" onclick="restorePost(\''+p.id+'\')">恢复</button>')+
+      ' <button class="btn sm danger" onclick="deletePost(\''+p.id+'\')">删除</button></td></tr>'
+  });
+  h+='</tbody></table></div>';
+  h+='<h3 class="section-t" style="margin-top:18px"><span class="bar"></span>评论管理</h3><div class="card"><table><thead><tr><th>所属帖子</th><th>评论者</th><th>内容</th><th>状态</th><th>操作</th></tr></thead><tbody>';
+  var n=0;
+  S.posts.forEach(function(p){p.comments.forEach(function(c){n++;
+    h+='<tr><td class="small">'+p.title+'</td><td class="small">'+c.author+'</td><td class="small">'+c.text.slice(0,34)+(c.text.length>34?'…':'')+'</td>'+
+      '<td><span class="tag '+(c.status==='online'?'t-green':'t-gray')+'">'+(c.status==='online'?'正常':'已撤回')+'</span></td><td class="nowrap">'+
+      (c.status==='online'?'<button class="btn sm danger" onclick="withdrawComment(\''+p.id+'\',\''+c.id+'\')">撤回消息</button>':'<button class="btn sm" onclick="restoreComment(\''+p.id+'\',\''+c.id+'\')">恢复</button>')+'</td></tr>'
+  })});
+  if(!n)h+='<tr><td colspan="5" class="muted center">暂无评论</td></tr>';
+  h+='</tbody></table></div>';return h
+}
+function withdrawPost(id){var p=S.posts.find(function(x){return x.id===id});if(p){p.status='withdrawn';save();render();toast('帖子已撤回，前台不再显示')}}
+function restorePost(id){var p=S.posts.find(function(x){return x.id===id});if(p){p.status='online';save();render();toast('帖子已恢复')}}
+function deletePost(id){var i=S.posts.findIndex(function(x){return x.id===id});if(i>=0){S.posts.splice(i,1);save();render();toast('帖子已删除')}}
+function withdrawComment(pid,cid){var p=S.posts.find(function(x){return x.id===pid});if(p){var c=p.comments.find(function(x){return x.id===cid});if(c){c.status='withdrawn';save();render();toast('消息已撤回，记录保留')}}}
+function restoreComment(pid,cid){var p=S.posts.find(function(x){return x.id===pid});if(p){var c=p.comments.find(function(x){return x.id===cid});if(c){c.status='online';save();render();toast('评论已恢复')}}}
+
+
+function adminAnon(){
+  let h=head('匿名映射表','买家端只见系统代号 · 后台留存真实工厂用于资质核验与纠纷处理','');
+  h+='<div class="notice warn">机制说明：工厂露出真名后，买家上网一搜就可能找到联系方式并跳单。发布产品时系统自动生成匿名代号，真实身份只在后台留存，进入合同履约阶段后才按约定分阶段释放。</div>';
+  h+='<div class="card"><table><thead><tr><th>买家看到的代号</th><th>真实工厂（仅后台可见）</th><th>使用状态</th><th>释放阶段</th></tr></thead><tbody>';
+  let keys=Object.keys(S.anonMap||{});
+  if(!keys.length)h+='<tr><td colspan="4" class="muted center">暂无映射</td></tr>';
+  keys.forEach(k=>{
+    let used=S.products.some(p=>p.factory===k);
+    h+='<tr><td><span class="tag t-blue">'+k+'</span></td><td class="strong">'+S.anonMap[k]+'</td><td>'+(used?'<span class="tag t-green">已用于产品</span>':'<span class="tag t-gray">已分配</span>')+'</td><td class="small muted">L1 · 身份隐藏</td></tr>';
+  });
+  h+='</tbody></table></div>';
+  h+='<div class="card pad" style="margin-top:14px"><h3 class="section-t"><span class="bar"></span>身份分阶段释放</h3>'+
+     '<div class="rule-line">L1 匿名：产品发布、需求广场、初期沟通 — 只显示代号，资质由平台代转</div>'+
+     '<div class="rule-line">L2 资质可见：买家明确提出要求后，平台代为出示检测报告，仍不露厂名</div>'+
+     '<div class="rule-line">L3 实名：进入合同与履约阶段，双方实名签署，资金托管生效</div>'+
+     '<div class="notice ok" style="margin-top:12px">匿名不是欺骗：平台后台已完成身份核验，只是把「你是谁」的展示时机推迟到有履约保障的阶段。</div></div>';
+  return h}
+function adminConfig(){
+  let h=head('规则设置','调整平台机制参数，三端即时生效','');
+  h+='<div class="grid g2"><div class="card pad"><h3 class="section-t"><span class="bar"></span>佣金比例</h3><div class="field"><label>成交后收取比例（%）</label><input type="number" id="cfgRate" min="0" max="20" step="0.5" value="'+S.config.rate+'"></div><div class="hint" style="margin-top:8px">当前所有订单佣金按此比例重新计算。</div><button class="btn primary" style="margin-top:12px" onclick="saveRate()">保存</button></div>';
+  h+='<div class="card pad"><h3 class="section-t"><span class="bar"></span>平台机制开关</h3><div class="rule-line">资金托管：<span class="tag '+(S.config.escrow?'t-green':'t-gray')+'">'+(S.config.escrow?'开启':'关闭')+'</span> <button class="btn sm" onclick="toggleCfg(\'escrow\')">切换</button></div><div class="rule-line">AI + 人工助理：<span class="tag '+(S.config.assist?'t-green':'t-gray')+'">'+(S.config.assist?'开启':'关闭')+'</span> <button class="btn sm" onclick="toggleCfg(\'assist\')">切换</button></div><div class="notice warn" style="margin-top:12px">关闭托管会破坏平台信任机制，仅用于演示不同配置。</div></div></div>';return h}
+
+/* ============ 公共动作 ============ */
+function needTitle(id){let n=S.needs.find(x=>x.id===id);return n?n.title:'（关联需求）'}
+function inqTitle(i){if(i.needId){let n=S.needs.find(x=>x.id===i.needId);if(n)return n.title}if(i.productId){let p=S.products.find(x=>x.id===i.productId);if(p)return p.name}return '产品询盘'}
+function statusName(s){return {talking:'沟通中',deal:'已成交',open:'匹配中',pending:'待审核',online:'已上架',producing:'生产中',negotiating:'报价确认',rejected:'已拦截',
+  address:'待收货地址',factory_addr:'待发货地址',deposit:'待付定金',shipping:'运输中',balance:'待付尾款',done:'已完成'}[s]||s}
+/* ===== 履约常量与资金计算 ===== */
+var DEPOSIT_RATE=0.3;                       // 发货前定金比例
+function depositOf(o){return Math.round(o.amount*DEPOSIT_RATE)}
+function balanceOf(o){return o.amount-depositOf(o)}
+/* 订单当前履约阶段（兼容旧订单：无 fulfillStatus 时按 status 推断） */
+function fulfillStage(o){
+  var s=o.fulfillStatus||o.status;
+  return {address:0,factory_addr:1,deposit:2,shipping:3,balance:4,done:5}[s]!=null?{address:0,factory_addr:1,deposit:2,shipping:3,balance:4,done:5}[s]:3
+}
+var STAGE_LABEL=['① 待收货地址','② 待发货地址','③ 待付定金','④ 运输中','⑤ 待付尾款','⑥ 已完成'];
+/* ===== 标准化物流节点（物流中心按角色投影的基础数据） ===== */
+var SHIP_NODES=[
+  {k:'created', ico:'📝', label:'订单确认'},
+  {k:'picked',  ico:'📦', label:'工厂发货'},
+  {k:'export',  ico:'🛃', label:'出口报关'},
+  {k:'transit', ico:'🚢', label:'国际运输'},
+  {k:'import',  ico:'🏁', label:'到港清关'},
+  {k:'delivery',ico:'🚚', label:'末端派送'},
+  {k:'signed',  ico:'✅', label:'签收完成'}
+];
+/* 物流主状态：由订单履约阶段映射到 7 个标准节点索引 */
+function shipCurrent(o){
+  var st=fulfillStage(o);
+  if(st<=2)return 0;                 // 未发货：仅订单确认
+  if(st===3){                        // 运输中：按已完成的物流节点数推进
+    var done=(o.shipDone!=null)?o.shipDone:1;
+    return Math.min(1+done,5);       // 1..5（工厂发货→到港清关）
+  }
+  if(st===4)return 5;                // 待付尾款：到港清关
+  return 6;                          // 已完成：签收
+}
+function shipName(k){var n=SHIP_NODES.find(x=>x.k===k);return n?n.label:k}
+function shipStepHtml(cur){
+  var h='<div class="ship-track">';
+  SHIP_NODES.forEach(function(n,i){
+    var cls=i<cur?'done':i===cur?'current':'';
+    h+='<div class="ship-node '+cls+'"><div class="ship-dot">'+(i<cur?'✓':n.ico)+'</div><div class="ship-lbl">'+n.label+'</div></div>';
+  });
+  return h+'</div>'
+}
+function saveRate(){let v=parseFloat($('#cfgRate').value);if(isNaN(v)||v<0||v>20){toast('请输入 0–20 的数字');return}S.config.rate=v;S.orders.forEach(o=>o.commission=Math.round(o.amount*v/100));save();toast('佣金比例已更新为 '+v+'%');render()}
+function toggleCfg(k){S.config[k]=!S.config[k];save();toast('配置已更新');render()}
+function resetData(){if(!confirm('确定重置所有演示数据？'))return;S=JSON.parse(JSON.stringify(seed));save();toast('已重置');render()}
+function auditUser(id,st){let u=S.users.find(x=>x.id===id);if(u){u.status=st;save();toast('用户审核完成');render()}}
+function auditNeed(id){let n=S.needs.find(x=>x.id===id);if(n){n.status='open';save();toast('需求已上架');render()}}
+function auditProduct(id){let p=S.products.find(x=>x.id===id);if(p){p.status='online';save();toast('产品已上架');render()}}
+function auditPost(id,st){let p=S.posts.find(x=>x.id===id);if(p){p.status=st;save();toast('社区内容已处理');render()}}
+function closeNeed(id){let n=S.needs.find(x=>x.id===id);if(n){n.status='closed';save();toast('需求已关闭');render()}}
+/* ===== 履约公共渲染（买卖双方读取同一份订单数据，天然同步） ===== */
+function fundsHtml(o){
+  var dep=o.deposit!=null?o.deposit:depositOf(o),bal=o.balance!=null?o.balance:balanceOf(o);
+  return '<div style="display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;padding:10px 12px;background:#f8fafc;border:1px solid var(--line);border-radius:10px">'+
+    '<div style="flex:1;min-width:110px"><div class="small muted">订单总额</div><div class="strong" style="font-size:16px">'+money(o.amount)+'</div></div>'+
+    '<div style="flex:1;min-width:110px"><div class="small muted">定金 30% · 发货前</div><div class="strong" style="color:#c2410c">'+money(dep)+' <span class="tag '+(o.depositPaid?'t-green':'t-amber')+'">'+(o.depositPaid?'已付':'待付')+'</span></div></div>'+
+    '<div style="flex:1;min-width:110px"><div class="small muted">尾款 70% · 签收前</div><div class="strong" style="color:#0d9488">'+money(bal)+' <span class="tag '+(o.balancePaid?'t-green':'t-amber')+'">'+(o.balancePaid?'已付':'待付')+'</span></div></div>'+
+    '</div>'
+}
+function trackHtml(o){
+  var arr=o.track||o.logistics||[],h='<div class="timeline" style="margin-top:8px">';
+  arr.forEach(function(l){h+='<div class="tl-item"><div class="tl-dot '+(l.done?'done':'')+'"></div><div><div class="small '+(l.done?'':'muted')+'">'+l.s+'</div><div class="tl-time">'+l.t+'</div></div></div>'});
+  return h+'</div>'
+}
+function carrierHtml(o){
+  if(!o.carrier)return '';
+  return '<div class="notice ok" style="margin-top:10px">🚚 物流由平台合作方负责：<b>'+o.carrier+'</b> · 运单号 <b>'+o.trackingNo+'</b><br><span class="small muted">物流节点由合作方回传，买卖双方实时同步可见；工厂无需自行对接物流。</span></div>'
+}
+function handoverHtml(o){
+  var hd=o.handover||{},h='<div class="card" style="margin:12px 0;padding:12px 14px;border-left:3px solid var(--brand)">'+
+    '<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px"><div><div class="strong">👨‍💼 平台人工助理 · 履约交接</div><div class="small muted">交接人：'+(hd.by||'待分配')+' · 交接时间：'+(hd.at||'—')+'</div></div>'+
+    '<span class="tag '+(hd.done?'t-green':'t-amber')+'">'+(hd.done?'已交接':'进行中')+'</span></div>';
+  if(hd.items&&hd.items.length){h+='<div class="small" style="margin-top:8px">交接事项：</div>';hd.items.forEach(function(it){h+='<div class="rule-line">✓ '+it+'</div>'})}
+  else h+='<div class="small muted" style="margin-top:8px">买家提交收货地址后，人工助理将接管本订单并启动交接。</div>';
+  return h+'</div>'
+}
+/* ===== 履约动作：地址两段交接 / 定金 / 合作物流 / 尾款 ===== */
+function openBuyerAddr(id){
+  var o=S.orders.find(function(x){return x.id===id});if(!o)return;
+  modal('填写收货地址 · 订单 '+id,
+    '<div class="notice warn" style="margin-bottom:12px">收货地址仅用于平台对接合作物流。商家看到的是脱敏代转版本，拿不到你的完整联系方式。</div>'+
+    '<div class="fgrid"><div class="field full"><label>收货人 / 国家城市街道</label><input id="baText" placeholder="例：Germany · Berlin, Alexanderplatz 5, 10178"></div>'+
+    '<div class="field full"><label>电话 / 邮箱（仅平台对接物流用）</label><input id="baTel" placeholder="例：+49 30 1234 5678"></div></div>',
+    '<button class="btn" onclick="closeModal()">取消</button><button class="btn primary" onclick="submitBuyerAddr(\''+id+'\')">提交收货地址</button>')
+}
+function submitBuyerAddr(id){
+  var o=S.orders.find(function(x){return x.id===id});if(!o)return;
+  var a=document.getElementById('baText').value.trim(),tel=document.getElementById('baTel').value.trim();
+  if(!a){toast('请填写收货地址');return}
+  o.buyerAddress=a+(tel?' · Tel '+tel:'');
+  o.fulfillStatus='factory_addr';o.status='factory_addr';
+  o.track.push({t:now(),s:'买家已提交收货地址，平台向商家交接索取发货地址',done:true});
+  o.handover={by:'人工助理 · 李静（演示）',at:now(),items:['已核对收货地址并完成脱敏','正在与商家交接发货地址','定金到账后对接合作物流订舱'],done:false};
+  pushInbox('seller','平台通知','订单 '+id+' 需交接发货地址','买家收货地址已提交，人工助理已接管。请到订单管理提交发货地址（平台脱敏代转）。','order','');
+  save();closeModal();render();toast('收货地址已提交，平台人工助理已与商家交接')
+}
+function openFactoryAddr(id){
+  var o=S.orders.find(function(x){return x.id===id});if(!o)return;
+  modal('提交发货地址 · 订单 '+id,
+    '<div class="notice warn" style="margin-bottom:12px">发货地址由平台脱敏后代转给买家。买家看不到你的厂名与完整地址，防止绕开平台私下交易。</div>'+
+    '<div class="fgrid"><div class="field full"><label>发货城市 / 区域</label><input id="faText" placeholder="例：浙江·义乌"></div></div>',
+    '<button class="btn" onclick="closeModal()">取消</button><button class="btn primary" onclick="submitFactoryAddr(\''+id+'\')">提交发货地址</button>')
+}
+function submitFactoryAddr(id){
+  var o=S.orders.find(function(x){return x.id===id});if(!o)return;
+  var a=document.getElementById('faText').value.trim();
+  if(!a){toast('请填写发货地址');return}
+  o.shipAddress=a+'（平台代转，工厂真实地址已脱敏）';
+  o.fulfillStatus='deposit';o.status='deposit';
+  o.handover.done=true;
+  o.handover.items=['已核对收货地址并完成脱敏','商家发货地址已脱敏代转','待买家付定金后对接合作物流订舱'];
+  o.track.push({t:now(),s:'人工助理完成交接，商家发货地址已脱敏代转；等待买家支付定金',done:true});
+  pushInbox('buyer','人工助理','订单 '+id+' 地址已就绪','双方地址已由平台代转完成。请到订单跟踪支付定金 '+money(o.deposit)+'（30%），支付后平台安排发货。','order','');
+  save();closeModal();render();toast('发货地址已提交，人工交接完成；等待买家付定金')
+}
+var CARRIERS=['平台合作物流 · 寰宇国际货运','平台合作物流 · 德迅跨境物流','平台合作物流 · 中外运跨境'];
+function payDeposit(id){
+  var o=S.orders.find(function(x){return x.id===id});if(!o)return;
+  o.depositPaid=true;o.fulfillStatus='shipping';o.status='shipping';
+  o.carrier=CARRIERS[Math.floor(Math.random()*CARRIERS.length)];
+  o.trackingNo='HY'+Date.now().toString().slice(-12)+'CN';
+  o.track.push({t:now(),s:'买家已支付定金 '+money(o.deposit)+'（30%），资金进入平台托管',done:true});
+  o.track.push({t:now(),s:'平台对接'+o.carrier+'，运单 '+o.trackingNo+'，已通知商家备货发货',done:true});
+  pushInbox('seller','平台通知','订单 '+id+' 定金已到账','买家已付定金 '+money(o.deposit)+'。平台已对接 '+o.carrier+'，运单 '+o.trackingNo+'，请按平台通知发货。','order','');
+  save();render();toast('定金支付成功，平台已对接合作物流，运单已生成')
+}
+function advanceTrack(id){
+  var o=S.orders.find(function(x){return x.id===id});if(!o)return;
+  var next=o.track.find(function(x){return !x.done});
+  if(!next){toast('物流轨迹已全部更新');return}
+  next.done=true;next.t=now();
+  if(next.toBalance||next.s.indexOf('在途')>=0||next.s.indexOf('运输')>=0){
+    o.fulfillStatus='balance';o.status='balance';
+    pushInbox('buyer','平台合作物流','订单 '+id+' 货已到港','货物已抵达目的地，请到订单跟踪支付尾款 '+money(o.balance)+'（70%）后签收。','order','');
+  }
+  save();render();toast('物流节点已由合作方回传更新，买卖双方同步可见')
+}
+function payBalance(id){
+  var o=S.orders.find(function(x){return x.id===id});if(!o)return;
+  o.balancePaid=true;o.fulfillStatus='done';o.status='done';
+  o.track.push({t:now(),s:'买家已支付尾款 '+money(o.balance)+'（70%）并签收确认',done:true});
+  o.track.push({t:now(),s:'订单完成，平台结算佣金 '+money(o.commission)+' 并放款工厂',done:true});
+  pushInbox('seller','平台通知','订单 '+id+' 已完成并放款','买家已付尾款并签收，平台已结算佣金 '+money(o.commission)+'，款项已放款，请到收益明细查看。','order','');
+  save();render();toast('尾款支付成功，订单完成，平台已结算放款')
+}
+
+/* =========================================================
+   物流中心 · 同一笔订单按角色投影出不同信息（买卖家/后台）
+   ========================================================= */
+/* 通用：物流主卡（role=buyer|seller|admin 决定字段可见性与文案） */
+function shipCard(o,role){
+  var cur=shipCurrent(o),st=fulfillStage(o);
+  var badge=role==='buyer'?'收货方视角':role==='seller'?'发货方视角':'平台监管视角';
+  var counter=role==='buyer'?(o.buyer):(role==='seller'?o.factory:realOf(o.factory));
+  var whoLabel=role==='admin'?'真实工厂 / 买家':role==='buyer'?'发货方（匿名）':'收货方';
+  var whoVal=role==='admin'?realOf(o.factory)+' ↔ '+o.buyer:role==='buyer'?o.factory:o.buyer;
+  var h='<div class="card pad" style="margin-bottom:16px">'+
+    '<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;align-items:flex-start">'+
+      '<div><div class="item-title">订单 '+o.id+' · '+money(o.amount)+'</div>'+
+      '<div class="small muted">'+whoLabel+'：'+whoVal+' · 下单 '+o.time+'</div></div>'+
+      '<div style="text-align:right"><span class="role-chip">'+badge+'</span><div style="margin-top:6px"><span class="tag '+(cur===6?'t-green':o.flag?'t-rose':'t-teal')+'">'+(cur===6?'已签收':o.flag?'⚠ 异常待处理':statusName(o.fulfillStatus||o.status))+'</span></div></div>'+
+    '</div>';
+  h+='<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">'+
+    '<span class="small"><b>承运：</b>'+(o.carrier||'待平台分配')+'</span>'+
+    '<span class="small"><b>运单号：</b>'+(o.trackingNo||'待生成')+'</span>'+
+    '<span class="small"><b>预计送达：</b>'+(o.eta||'待确认')+'</span>'+
+    '</div>';
+  h+=shipStepHtml(cur);
+  if(o.flag)h+='<div class="exc-banner">⚠ 物流异常：'+o.flag+'</div>';
+  /* 角色差异化信息块 */
+  if(role==='buyer'){
+    h+='<div class="notice ok" style="margin:10px 0 4px">📍 我的收货地址：'+(o.buyerAddress||'待填写')+'<br>'+
+      '🔒 发货方仅显示匿名代号「'+o.factory+'」，发货地由平台代转，不暴露工厂真实地址。<br>'+
+      '💰 '+(st===4?'到货在即，请在签收前支付尾款 '+money(o.balance)+'（70%）':st===5?'货款已结清，等待或已完成签收':'资金已按节点托管，安全可追溯')+'</div>';
+    if(st===4)h+='<div class="item-actions"><button class="btn sm primary" onclick="go(\'order\')">去支付尾款并签收</button><button class="btn sm" onclick="toast(\'已通知人工助理跟进派送\')">呼叫人工助理</button></div>';
+  }else if(role==='seller'){
+    h+='<div class="notice" style="margin:10px 0 4px">📦 我的发货地：'+(o.shipAddress||'待提交')+'<br>'+
+      '🔒 买家收货地址仅平台可见（国家/城市级），商家看不到完整门牌与电话。<br>'+
+      '💰 货款状态：定金 '+(o.depositPaid?'已到账 '+money(o.deposit):'待收')+' · 尾款 '+(o.balancePaid?'已到账 '+money(o.balance):'待买家签收前支付')+'</div>';
+    if(st===3)h+='<div class="item-actions"><button class="btn sm" onclick="go(\'order\')">更新物流节点</button></div>';
+  }else{
+    h+='<div class="notice warn" style="margin:10px 0 4px">🏢 后台可见完整映射：真实工厂 <b>'+realOf(o.factory)+'</b>（买家见到「'+o.factory+'」）· 买家 '+o.buyer+'<br>'+
+      '📍 收货地址：'+(o.buyerAddress||'—')+' ｜ 发货地：'+(o.shipAddress||'—')+'<br>'+
+      '👨‍💼 交接：'+(o.handover&&o.handover.by||'待分配')+' · 异常：'+(o.flag||'无')+'</div>';
+  }
+  /* 物流事件明细（后台显示完整，买家/商家显示平台公开节点） */
+  var evs=o.events||[];
+  if(evs.length){
+    h+='<h3 class="section-t" style="margin-top:12px"><span class="bar"></span>物流轨迹（合作物流回传）</h3><div class="timeline">';
+    evs.forEach(function(e){h+='<div class="tl-item"><div class="tl-dot done"></div><div><div class="small">'+e.txt+'</div><div class="tl-time">'+e.t+' · '+e.loc+'</div></div></div>'});
+    h+='</div>';
+  }
+  /* 后台管理操作区 */
+  if(role==='admin'){
+    h+='<div style="border-top:1px dashed var(--line);margin-top:12px;padding-top:12px">'+
+      '<div class="small strong" style="margin-bottom:8px">🛠️ 物流管理（操作实时同步至买卖两端）</div>'+
+      '<div style="display:flex;flex-wrap:wrap;gap:6px">'+
+        '<button class="btn sm primary" onclick="shipAdvance(\''+o.id+'\')">推进到下一节点</button>'+
+        '<button class="btn sm" onclick="shipEdit(\''+o.id+'\')">编辑承运/运单/预计送达</button>'+
+        (o.flag?'<button class="btn sm" onclick="shipFlag(\''+o.id+'\',\'\')">清除异常标记</button>':'<button class="btn sm danger" onclick="shipFlagOpen(\''+o.id+'\')">标记异常</button>')+
+        '<button class="btn sm" onclick="shipLogisticOnly(\''+o.id+'\')">仅推进物流轨迹</button>'+
+      '</div></div>';
+  }
+  return h+'</div>'
+}
+/* 买家端物流中心：强调"我的货到哪了 / 何时到 / 尾款" */
+function buyerLogistics(){
+  var list=S.orders.filter(o=>o.buyer===PORTS.buyer.who);
+  var h=head('物流中心','你的货到哪了：收货地址、预计送达、清关派送进度与尾款提醒，一屏看清','');
+  h+='<div class="notice">🚚 物流由平台对接合作物流负责，全程在平台内可见。你只需在到货签收前付清尾款；发货方始终以匿名代号出现。</div>';
+  if(!list.length)return h+empty('还没有进入物流流程的订单');
+  list.forEach(function(o){h+=shipCard(o,'buyer')});
+  return h
+}
+/* 商家端物流中心：强调"发货进度 / 货款到账 / 脱敏买家信息" */
+function sellerLogistics(){
+  var list=S.orders.filter(o=>o.factoryReal===PORTS.seller.who);
+  var h=head('物流中心','你发的货到哪了：发货进度、货款到账状态与脱敏买家信息','');
+  h+='<div class="notice">🔒 买家收货地址对商家脱敏（仅国家/城市级），发货地由平台代转买家，双方都看不到对方完整地址与联系方式。物流由平台合作方负责，你无需自己对接。</div>';
+  if(!list.length)return h+empty('还没有进入物流流程的订单');
+  list.forEach(function(o){h+=shipCard(o,'seller')});
+  return h
+}
+/* 后台物流看板：汇总 + 管理 */
+function adminLogistics(){
+  var all=S.orders;
+  var inTransit=all.filter(o=>fulfillStage(o)===3).length;
+  var pending=all.filter(o=>fulfillStage(o)<3).length;
+  var toSign=all.filter(o=>fulfillStage(o)===4).length;
+  var abnormal=all.filter(o=>o.flag).length;
+  var h=head('物流看板','全平台物流状态总览 · 管理员可推进节点、处理异常、编辑运单，操作实时同步买卖两端','');
+  h+='<div class="notice warn">⚠️ 本看板为演示数据。真实跨境物流需对接合作方 API 回传轨迹；后台拥有完整地址与真实身份映射，买卖两端按角色脱敏展示。</div>';
+  h+=stats([
+    {l:'待发货',v:pending,s:'地址/定金阶段',c:'#d97706'},
+    {l:'运输中',v:inTransit,s:'合作物流在途',c:'#1d4ed8'},
+    {l:'待签收',v:toSign,s:'到港/派送',c:'#0d9488'},
+    {l:'异常件',v:abnormal,s:'需人工处理',c:'#e11d48'}]);
+  h+='<h3 class="section-t" style="margin-top:18px"><span class="bar"></span>全部订单物流（'+all.length+'）</h3>';
+  if(!all.length)return h+empty('暂无订单');
+  all.forEach(function(o){h+=shipCard(o,'admin')});
+  return h
+}
+/* ===== 后台物流管理操作 ===== */
+function shipAdvance(id){
+  var o=S.orders.find(x=>x.id===id);if(!o)return;
+  var cur=shipCurrent(o),next=Math.min(cur+1,6);
+  var map={0:'address',1:'factory_addr',2:'deposit'};
+  if(next<=2){o.fulfillStatus=map[next];o.status=map[next]}
+  else if(next<=5){o.fulfillStatus='shipping';o.status='shipping';o.shipDone=Math.max(0,next-1)}
+  else{o.fulfillStatus='done';o.status='done';o.balancePaid=true;
+    o.track.push({t:now(),s:'管理员标记订单已签收完成',done:true})}
+  var e=SHIP_NODES[next];
+  o.events=o.events||[];o.events.push({t:now(),loc:'平台后台',txt:'物流节点更新为「'+e.label+'」'});
+  o.track.push({t:now(),s:'物流节点更新：'+e.label,done:true});
+  pushInbox('buyer','平台通知','订单 '+id+' 物流更新','物流已更新至「'+e.label+'」，请到物流中心查看。','logistics','');
+  pushInbox('seller','平台通知','订单 '+id+' 物流更新','物流已更新至「'+e.label+'」，请到物流中心查看。','logistics','');
+  save();render();toast('已推进至「'+e.label+'」，买卖两端物流已同步')
+}
+function shipLogisticOnly(id){
+  var o=S.orders.find(x=>x.id===id);if(!o)return;
+  var next=Math.min(shipCurrent(o)+1,6),e=SHIP_NODES[next];
+  o.events=o.events||[];o.events.push({t:now(),loc:'平台后台',txt:'合作物流回传：'+e.label});
+  save();render();toast('已按合作方轨迹更新「'+e.label+'」')
+}
+function shipFlagOpen(id){modal('标记物流异常',
+  '<div class="fgrid"><div class="field full"><label>异常说明（买卖两端可见）</label><textarea id="sfText" placeholder="例：目的港清关资料待补充"></textarea></div></div>',
+  '<button class="btn" onclick="closeModal()">取消</button><button class="btn primary" onclick="shipFlag(\''+id+'\',document.getElementById(\'sfText\').value.trim())">确认标记</button>')}
+function shipFlag(id,text){
+  var o=S.orders.find(x=>x.id===id);if(!o)return;
+  o.flag=text||'';
+  o.events=o.events||[];
+  if(text)o.events.push({t:now(),loc:'平台后台',txt:'标记异常：'+text});
+  else o.events.push({t:now(),loc:'平台后台',txt:'异常已解除，恢复运输'});
+  save();closeModal();render();toast(text?'已标记异常并同步两端':'异常已解除')
+}
+function shipEdit(id){
+  var o=S.orders.find(x=>x.id===id);if(!o)return;
+  modal('编辑物流信息 · '+id,
+    '<div class="fgrid">'+
+    '<div class="field full"><label>承运商</label><input id="seCarrier" value="'+(o.carrier||'')+'" placeholder="例：平台合作物流 · 寰宇国际货运"></div>'+
+    '<div class="field"><label>运单号</label><input id="seTrack" value="'+(o.trackingNo||'')+'"></div>'+
+    '<div class="field"><label>预计送达</label><input id="seEta" value="'+(o.eta||'')+'" placeholder="例：预计 12-10 送达汉堡"></div></div>',
+    '<button class="btn" onclick="closeModal()">取消</button><button class="btn primary" onclick="shipEditSave(\''+id+'\')">保存</button>')
+}
+function shipEditSave(id){
+  var o=S.orders.find(x=>x.id===id);if(!o)return;
+  o.carrier=document.getElementById('seCarrier').value.trim()||o.carrier;
+  o.trackingNo=document.getElementById('seTrack').value.trim();
+  o.eta=document.getElementById('seEta').value.trim();
+  o.events=o.events||[];o.events.push({t:now(),loc:'平台后台',txt:'物流信息已更新：'+(o.carrier||'—')+' / '+(o.trackingNo||'—')});
+  save();closeModal();render();toast('物流信息已更新，买卖两端同步')
+}
+
+/* =========================================================
+   增值服务模块：订阅层（工具）+ 增值层（按需服务）
+   ========================================================= */
+function svcById(id){return (S.services||[]).find(function(s){return s.id===id})||{}}
+function whoKey(){return port==='seller'?'seller':port==='buyer'?'buyer':'admin'}
+function whoName(){return port==='seller'?PORTS.seller.who:port==='buyer'?PORTS.buyer.who:'平台管理员'}
+/* 我是否已订阅某工具 */
+function hasSub(sid){
+  return (S.subscriptions||[]).some(function(s){return s.svcId===sid&&s.who===whoKey()&&s.status==='active'})
+}
+/* 服务市场（买家端 / 商家端共用） */
+function servicesPage(){
+  var subs=(S.services||[]).filter(function(s){return s.kind==='sub'});
+  var once=(S.services||[]).filter(function(s){return s.kind==='once'});
+  var mySubs=(S.subscriptions||[]).filter(function(s){return s.who===whoKey()&&s.status==='active'});
+  var myTickets=(S.tickets||[]).filter(function(t){return t.who===whoKey()});
+  var h=head('增值服务','工具按月订阅、专业服务按需单次；不强制，用得上再开','');
+  h+='<div class="notice">💡 <b>不收年费，服务自愿。</b>工具订阅按月的钱换的是省时间；认证、质检这类服务按次收，用一次付一次。平台靠成交设施费生存，服务只是顺手提供的便利。</div>';
+  /* 我的已开通 */
+  h+='<div class="card pad" style="margin-bottom:16px"><h3 class="section-t"><span class="bar"></span>我已开通（订阅 '+mySubs.length+' · 工单 '+myTickets.length+'）</h3>';
+  if(!mySubs.length&&!myTickets.length)h+='<div class="empty small">还没有开通服务，从下面挑选</div>';
+  mySubs.forEach(function(s){var sv=svcById(s.svcId);h+='<div class="item"><div class="item-title">'+sv.icon+' '+sv.name+'</div><div class="item-meta"><span class="tag t-green">订阅中</span><span>'+s.from+' 至 '+s.to+'</span><span>'+money(s.price)+(sv.unit||'')+'</span></div></div>'});
+  myTickets.forEach(function(t){var sv=svcById(t.svcId);h+='<div class="item"><div class="item-title">'+sv.icon+' '+sv.name+'</div><div class="item-meta"><span class="tag '+(t.status==='done'?'t-green':t.status==='doing'?'t-teal':'t-amber')+'">'+ticketStatus(t.status)+'</span><span>'+t.time+'</span><span>工单 '+t.id+'</span><span>'+money(t.price)+'</span></div>'+
+    '<div class="timeline" style="margin-top:8px">'+t.steps.map(function(st){return '<div class="tl-item"><div class="tl-dot '+(st.done?'done':'')+'"></div><div><div class="small '+(st.done?'':'muted')+'">'+st.s+'</div><div class="tl-time">'+st.t+'</div></div></div>'}).join('')+'</div></div>'});
+  h+='</div>';
+  /* 工具订阅 */
+  h+='<h3 class="section-t"><span class="bar"></span>工具订阅（按月 · 随时可退）</h3><div class="grid g2">';
+  subs.forEach(function(s){h+=svcCard(s,hasSub(s.id))});
+  h+='</div>';
+  /* 按需服务 */
+  h+='<h3 class="section-t" style="margin-top:18px"><span class="bar"></span>专业服务（按需 · 用一次付一次）</h3><div class="grid g2">';
+  once.forEach(function(s){h+=svcCard(s,false)});
+  h+='</div>';return h
+}
+function ticketStatus(s){return {wait:'待受理',doing:'进行中',done:'已完成'}[s]||s}
+function svcCard(s,subscribed){
+  var h='<div class="card pad"><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><div><div class="item-title">'+s.icon+' '+s.name+'</div><div class="small muted" style="margin-top:2px">'+s.cat+'</div></div><div class="strong" style="color:var(--brand);white-space:nowrap">'+money(s.price)+'<span class="small muted">'+s.unit+'</span></div></div>'+
+    '<p class="small" style="margin:8px 0;color:var(--ink2)">'+s.desc+'</p>'+
+    '<div class="small" style="color:var(--teal)">'+s.fit+'</div>'+
+    '<div class="small muted" style="margin-top:6px">⚖️ '+s.boundary+'</div>'+
+    '<div class="item-actions">';
+  if(s.kind==='sub')h+=subscribed?'<button class="btn sm" onclick="toast(\'已在订阅中\')">✓ 已订阅</button>':'<button class="btn sm primary" onclick="openSub(\''+s.id+'\')">开通订阅</button>';
+  else h+='<button class="btn sm primary" onclick="openTicket(\''+s.id+'\')">申请服务</button>';
+  return h+'</div></div>'
+}
+function openSub(sid){
+  var s=svcById(sid);
+  modal('开通订阅 · '+s.name,
+    '<div class="notice ok">'+s.icon+' '+s.name+' · '+money(s.price)+s.unit+'。按月订阅，随时可退，下月不续不扣费。</div>'+
+    '<div class="fgrid"><div class="field full"><label>订阅说明</label><div class="small">'+s.desc+'</div></div>'+
+    '<div class="field full"><label>合规边界</label><div class="small muted">'+s.boundary+'</div></div></div>',
+    '<button class="btn" onclick="closeModal()">取消</button><button class="btn primary" onclick="doSub(\''+sid+'\')">确认开通</button>')
+}
+function doSub(sid){
+  var s=svcById(sid);if(hasSub(sid)){closeModal();toast('已在订阅中');return}
+  S.subscriptions.unshift({id:uid('sub'),svcId:sid,who:whoKey(),whoName:whoName(),price:s.price,from:now().slice(0,5),to:'次月同日',status:'active'});
+  pushInbox('admin','平台通知','新订阅：'+s.name,whoName()+' 开通了 '+s.name+'（'+money(s.price)+s.unit+'）。','services','');
+  save();closeModal();render();toast('已开通 '+s.name)
+}
+function openTicket(sid){
+  var s=svcById(sid);
+  modal('申请服务 · '+s.name,
+    '<div class="notice warn">⚖️ '+s.boundary+' 申请后由平台人工助理受理，进度在这里实时可见。</div>'+
+    '<div class="fgrid"><div class="field full"><label>需求说明</label><textarea id="tkNote" placeholder="例：'+(sid==='s_cert'?'需要欧盟 EN581 检测报告对接':sid==='s_tax'?'首次办理出口退税，需要资料清单':sid==='s_forwarder'?'目的港汉堡，2000 件家具，旺季订舱':sid==='s_qc'?'订单出货前验货':'请说明你的具体需求')+'"></textarea></div></div>',
+    '<button class="btn" onclick="closeModal()">取消</button><button class="btn primary" onclick="doTicket(\''+sid+'\')">提交申请</button>')
+}
+function doTicket(sid){
+  var s=svcById(sid),note=document.getElementById('tkNote').value.trim();
+  var t={id:uid('t'),svcId:sid,who:whoKey(),whoName:whoName(),price:s.price,time:now(),status:'wait',note:note||'—',
+    steps:[{t:now(),s:'用户提交申请',done:true},{t:'—',s:'管理员受理并指派',done:false},{t:'—',s:'服务执行与结果回传',done:false}]};
+  S.tickets.unshift(t);
+  pushInbox('admin','平台通知','新服务工单：'+s.name,whoName()+' 申请了 '+s.name+'，请到服务管理受理。','services','');
+  save();closeModal();render();toast('已提交申请，工单 '+t.id+'，等待平台受理')
+}
+/* ===== 后台服务管理 ===== */
+function adminServices(){
+  var subs=S.subscriptions||[],tickets=S.tickets||[];
+  var subRevenue=subs.reduce(function(a,s){return a+s.price},0);
+  var ticketRevenue=tickets.filter(function(t){return t.status==='done'}).reduce(function(a,t){return a+t.price},0);
+  var h=head('服务管理','订阅用户、按需工单与服务收入总览 · 操作实时同步到买家/商家','');
+  h+='<div class="notice warn">⚠️ 演示数据。订阅与普通服务收费属普通经营收入；退税仅咨询不垫资、认证不承诺包过、质检由第三方出具报告——合规边界已在服务卡片标注。</div>';
+  h+=stats([
+    {l:'有效订阅',v:subs.filter(function(s){return s.status==='active'}).length,s:'工具订阅',c:'#6d28d9'},
+    {l:'订阅月收入',v:money(subRevenue),s:'按月计（演示）',c:'#1d4ed8'},
+    {l:'待受理工单',v:tickets.filter(function(t){return t.status==='wait'}).length,s:'按需服务',c:'#d97706'},
+    {l:'已完成服务收入',v:money(ticketRevenue),s:'按次计（演示）',c:'#059669'}]);
+  h+='<h3 class="section-t" style="margin-top:18px"><span class="bar"></span>服务工单（'+tickets.length+'）</h3>';
+  if(!tickets.length)h+='<div class="card"><div class="empty small">暂无工单</div></div>';
+  tickets.forEach(function(t){
+    var s=svcById(t.svcId);
+    h+='<div class="card pad" style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px"><div><div class="item-title">'+s.icon+' '+s.name+' · '+t.id+'</div><div class="small muted">'+(t.who==='seller'?'工厂 '+t.whoName:t.whoName)+' · '+t.time+' · '+money(t.price)+'</div><div class="small" style="margin-top:4px">需求：'+t.note+'</div></div><div><span class="tag '+(t.status==='done'?'t-green':t.status==='doing'?'t-teal':'t-amber')+'">'+ticketStatus(t.status)+'</span></div></div>'+
+      '<div class="timeline" style="margin-top:10px">'+t.steps.map(function(st){return '<div class="tl-item"><div class="tl-dot '+(st.done?'done':'')+'"></div><div><div class="small '+(st.done?'':'muted')+'">'+st.s+'</div><div class="tl-time">'+st.t+'</div></div></div>'}).join('')+'</div>'+
+      '<div class="item-actions">'+(t.status==='wait'?'<button class="btn sm primary" onclick="ticketAdvance(\''+t.id+'\')">受理工单</button>':t.status==='doing'?'<button class="btn sm primary" onclick="ticketAdvance(\''+t.id+'\')">推进到下一步</button>':'<span class="tag t-green">✓ 已完成</span>')+'</div></div>';
+  });
+  h+='<h3 class="section-t" style="margin-top:18px"><span class="bar"></span>订阅用户（'+subs.length+'）</h3><div class="card"><table><thead><tr><th>订阅服务</th><th>用户</th><th>费用</th><th>周期</th><th>状态</th></tr></thead><tbody>';
+  subs.forEach(function(s){var sv=svcById(s.svcId);h+='<tr><td>'+sv.icon+' '+sv.name+'</td><td class="small">'+s.whoName+'</td><td>'+money(s.price)+(sv.unit||'')+'</td><td class="small muted">'+s.from+' → '+s.to+'</td><td><span class="tag '+(s.status==='active'?'t-green':'t-gray')+'">'+(s.status==='active'?'生效中':'已退订')+'</span></td></tr>'});
+  h+='</tbody></table></div>';return h
+}
+function ticketAdvance(id){
+  var t=S.tickets.find(function(x){return x.id===id});if(!t)return;
+  var next=t.steps.find(function(st){return !st.done});
+  if(!next){toast('工单已完成');return}
+  next.done=true;next.t=now();
+  t.status=t.steps.every(function(st){return st.done})?'done':'doing';
+  var msg=t.status==='done'?'服务已完成，'+svcById(t.svcId).name+' 的结果已回传，请到增值服务查看。':'工单已推进：'+next.s;
+  pushInbox(t.who,'平台通知','服务工单 '+t.id+' 进度更新',msg,'services','');
+  save();render();toast('工单已推进，用户端同步')
+}
+
+/* ===== 图片上传：本地压缩后存 dataURL，最多 3 张 ===== */
+var _imgs={n:[],p:[]};
+function pickImages(input,slot){
+  var files=Array.prototype.slice.call(input.files||[]).slice(0,3);
+  if(!files.length)return;
+  var done=0,out=[];
+  files.forEach(function(f){
+    var r=new FileReader();
+    r.onload=function(e){
+      var img=new Image();
+      img.onload=function(){
+        var max=480,scale=Math.min(1,max/Math.max(img.width,img.height));
+        var c=document.createElement('canvas');c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);
+        c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+        out.push(c.toDataURL('image/jpeg',0.65));
+        if(++done===files.length){_imgs[slot]=out;renderThumbs(slot)}
+      };
+      img.onerror=function(){if(++done===files.length){_imgs[slot]=out;renderThumbs(slot)}};
+      img.src=e.target.result;
+    };
+    r.readAsDataURL(f)
+  })
+}
+function renderThumbs(slot){var box=document.querySelector('#'+slot+'ImgPreview');if(box)box.innerHTML=_imgs[slot].map(function(x){return '<img class="thumb" src="'+x+'">'}).join('')}
+function imgHtml(arr){return arr&&arr.length?'<img class="card-img" src="'+arr[0]+'" alt="图片">':''}
+
+/* ============ 弹窗 ============ */
+function modal(title,body,foot){$('#modalRoot').innerHTML='<div class="modal-mask" onclick="if(event.target===this)closeModal()"><div class="modal"><div class="modal-head"><h3>'+title+'</h3><div class="spacer" style="flex:1"></div><button class="btn sm ghost" onclick="closeModal()">✕</button></div><div class="modal-body">'+body+'</div><div class="modal-foot">'+foot+'</div></div></div>'}
+function closeModal(){$('#modalRoot').innerHTML=''}
+function openNeed(){modal('发布采购需求','<div class="fgrid"><div class="field full"><label>需求标题</label><input id="fTitle" placeholder="例：户外折叠椅 2000 件，需 CE 认证"></div><div class="field"><label>品类</label><select id="fCat"><option>家具</option><option>日用品</option><option>小家电</option><option>服装</option><option>其他</option></select></div><div class="field"><label>数量</label><input id="fQty" placeholder="例：2000 件"></div><div class="field"><label>目标市场</label><input id="fMarket" placeholder="例：德国"></div><div class="field"><label>预算</label><input id="fBudget" placeholder="例：¥85–110 / 件"></div><div class="field"><label>交期</label><input id="fDelivery" placeholder="例：45 天内"></div><div class="field"><label>发布身份</label><input id="fBuyer" value="'+PORTS.buyer.who+'"></div><div class="field full"><label>详细说明</label><textarea id="fDetail" placeholder="认证要求、包装、材质等"></textarea></div><div class="field full"><label>需求图片（最多 3 张，自动压缩）</label><div class="upload-box"><input type="file" id="fImages" accept="image/*" multiple onchange="pickImages(this,\'n\')"><div class="thumbs" id="nImgPreview"></div></div></div></div><div class="notice" style="margin-top:14px">发布后进入后台审核，通过后工厂可在需求广场看到并报价。</div>','<button class="btn" onclick="closeModal()">取消</button><button class="btn primary" onclick="submitNeed()">提交需求</button>')}
+function submitNeed(){let t=$('#fTitle').value.trim();if(!t){toast('请填写标题');return}let n={id:uid('n'),title:t,category:$('#fCat').value,qty:$('#fQty').value||'待定',market:$('#fMarket').value||'待定',budget:$('#fBudget').value||'面议',delivery:$('#fDelivery').value||'待定',detail:$('#fDetail').value||'—',buyer:$('#fBuyer').value||PORTS.buyer.who,status:'pending',time:now(),quotes:[],images:_imgs.n||[]};S.needs.unshift(n);_imgs.n=[];save();closeModal();toast('需求已提交，等待审核');go('myneed')}
+function openProduct(){
+  let code=anonOf(PORTS.seller.who);
+  modal('发布产品 · 身份自动匿名',
+    '<div class="fgrid">'+
+    '<div class="field full"><label>产品名称</label><input id="pName" placeholder="例：铝合金折叠椅 · 户外露营款"></div>'+
+    '<div class="field"><label>品类</label><select id="pCat"><option>家具</option><option>日用品</option><option>小家电</option><option>服装</option><option>其他</option></select></div>'+
+    '<div class="field"><label>价格</label><input id="pPrice" placeholder="例：¥92 / 件"></div>'+
+    '<div class="field"><label>起订量</label><input id="pMoq" placeholder="例：500 件"></div>'+
+    '<div class="field"><label>发货地（不暴露厂名）</label><input id="pRegion" placeholder="例：华东 · 浙江"></div>'+
+    '<div class="field"><label>资质状态</label><select id="pCert"><option>已通过平台核验</option><option>待补充材料</option></select></div>'+
+    '<div class="field full"><label>买家看到的身份（系统自动生成，不可修改）</label>'+
+      '<div style="border:1px dashed var(--brand);background:var(--blue-soft);border-radius:9px;padding:11px 13px">'+
+        '<div style="font-weight:800;font-size:16px;color:var(--brand)">🔒 '+code+'</div>'+
+        '<div class="hint" style="margin-top:4px">真实工厂「'+PORTS.seller.who+'」仅后台留存。买家看到的是代号，搜不到你的厂名和联系方式，从源头减少跳单。</div>'+
+      '</div></div>'+
+    '<div class="field full"><label>产品说明（资质、产能、可否贴牌）</label><textarea id="pDesc"></textarea></div><div class="field full"><label>产品图片（最多 3 张，自动压缩）</label><div class="upload-box"><input type="file" id="pImages" accept="image/*" multiple onchange="pickImages(this,\'p\')"><div class="thumbs" id="pImgPreview"></div></div></div></div>'+
+    '<div class="notice warn" style="margin-top:14px">提交后进入后台审核：后台可查看真实工厂以核验资质，买家端永远只显示匿名代号。进入合同与履约阶段后，身份才按约定分阶段释放。</div>',
+    '<button class="btn" onclick="closeModal()">取消</button><button class="btn primary" onclick="submitProduct()">提交产品</button>')}
+function submitProduct(){
+  let n=$('#pName').value.trim();if(!n){toast('请填写产品名称');return}
+  let code=anonOf(PORTS.seller.who);
+  S.products.unshift({id:uid('p'),name:n,category:$('#pCat').value,price:$('#pPrice').value||'面议',moq:$('#pMoq').value||'待定',
+    desc:($('#pDesc').value||'—')+' · 发货地：'+($('#pRegion').value||'未填写')+' · 资质：'+$('#pCert').value,
+    factory:code,realFactory:PORTS.seller.who,status:'pending',time:now(),images:_imgs.p||[]});
+  _imgs.p=[];save();closeModal();toast('产品已提交，身份自动匿名为 '+code);go('products')}
+function quoteNeedTitle(q){var n=S.needs.find(function(x){return x.id===q.needId});return n?n.title:'（需求已关闭）'}
+function quoteStatus(s){return {pending:'待买家确认',accepted:'已接受 · 沟通室已开启',rejected:'已拒绝'}[s]||s}
+function openQuote(nid){
+  let n=S.needs.find(x=>x.id===nid),code=anonOf(PORTS.seller.who);
+  modal('提交报价 · '+n.title,
+    '<div class="fgrid">'+
+    '<div class="field"><label>报价身份（系统匿名）</label><input id="qFrom" value="'+code+'" readonly style="background:#f8fafc;font-weight:700;color:var(--brand)"></div>'+
+    '<div class="field"><label>报价金额</label><input id="qPrice" placeholder="例：¥90 / 件"></div>'+
+    '<div class="field full"><label>能提供的资质 / 样品说明</label><textarea id="qNote" placeholder="例：可提供 CE 证书、免费样品"></textarea></div></div>'+
+    '<div class="notice warn" style="margin-top:14px">提交后进入「待买家确认」状态，<b>不会立即创建沟通室</b>。买家接受后双方才以匿名身份进入询盘；在此之前买家不会看到你的厂名和联系方式。</div>',
+    '<button class="btn" onclick="closeModal()">取消</button><button class="btn primary" onclick="submitQuote(\''+nid+'\')">提交报价（待确认）</button>')}
+function submitQuote(nid){
+  let n=S.needs.find(x=>x.id===nid),price=$('#qPrice').value||'面议',code=$('#qFrom').value||anonOf(PORTS.seller.who);
+  var note=$('#qNote').value||'—';
+  var q={id:uid('q'),needId:nid,from:code,fromReal:PORTS.seller.who,price:price,note:note,time:now(),status:'pending'};
+  S.quotes.unshift(q);
+  n.quotes.push({from:code,fromReal:PORTS.seller.who,price:price,note:note,time:now(),status:'pending',quoteId:q.id});
+  pushInbox('buyer',code,'收到新报价：'+n.title,code+' 报价 '+price+'。请在「收到的报价」中确认是否进入沟通室。','quotes','');
+  save();closeModal();toast('报价已提交，等待买家确认后才进入沟通室');go('myquotes')
+}
+function quotesPage(){
+  var list=S.quotes.filter(function(q){var n=S.needs.find(function(x){return x.id===q.needId});return n&&n.buyer===PORTS.buyer.who});
+  var h=head('收到的报价','只有你接受报价后，双方才进入沟通室；确认前工厂看不到你的联系方式','');
+  h+='<div class="notice">买家掌握主动权：报价只是意向，接受后才会创建三方沟通室，AI + 人工助理从那一刻起介入。拒绝不会直接产生询盘。</div>';
+  if(!list.length)return h+empty('还没有收到报价');
+  h+='<div class="card">';list.forEach(function(q){
+    var tag=q.status==='pending'?'t-amber':q.status==='accepted'?'t-green':'t-gray';
+    h+='<div class="item"><div class="item-top"><div style="flex:1"><div class="item-title">'+quoteNeedTitle(q)+'</div>'+
+      '<div class="item-meta"><span class="tag '+tag+'">'+quoteStatus(q.status)+'</span><span class="tag t-teal">'+q.from+'（匿名）</span><span>'+q.time+'</span><span class="strong" style="color:var(--brand)">'+q.price+'</span></div>'+
+      '<div class="item-desc">'+q.note+'</div></div></div>';
+    if(q.status==='pending')h+='<div class="item-actions"><button class="btn sm primary" onclick="acceptQuote(\''+q.id+'\')">接受报价并进入沟通室</button><button class="btn sm danger" onclick="rejectQuote(\''+q.id+'\')">拒绝</button></div>';
+    h+='</div>'
+  });return h+'</div>'
+}
+function acceptQuote(id){
+  var q=S.quotes.find(function(x){return x.id===id});if(!q||q.status!=='pending')return;
+  var n=S.needs.find(function(x){return x.id===q.needId});if(!n){toast('关联需求已不存在');return}
+  q.status='accepted';
+  var nq=n.quotes.find(function(x){return x.quoteId===id});if(nq)nq.status='accepted';
+  var iq={id:uid('i'),needId:q.needId,from:n.buyer,to:q.from,toReal:q.fromReal,status:'active',time:now(),timeoutHandled:false,messages:[
+    {sender:'sys',text:'买家已接受报价 '+q.price+' · 三方沟通室已开启，AI 助理全程在场'},
+    {sender:'seller',who:q.from,text:'您好，感谢确认。针对您的需求，我们报价 '+q.price+'。'+q.note,lang:'zh',ts:Date.now()},
+    {sender:'ai',who:'AI 助理',text:'已提炼买家关注点：'+n.detail+'。资质材料由平台代转，不会暴露工厂名称。',lang:'zh'}]};
+  S.inquiries.unshift(iq);
+  pushInbox('seller',n.buyer,'报价已被接受，沟通室已开启',n.title+' · '+q.price+'，买家已确认，请进入询盘沟通室继续。','inq',iq.id);
+  save();toast('已接受报价，沟通室已开启');go('inq');openChat(iq.id)
+}
+function rejectQuote(id){
+  var q=S.quotes.find(function(x){return x.id===id});if(!q||q.status!=='pending')return;
+  q.status='rejected';
+  var nq=(S.needs.find(function(x){return x.id===q.needId})||{quotes:[]}).quotes.find(function(x){return x.quoteId===id});if(nq)nq.status='rejected';
+  pushInbox('seller',PORTS.buyer.who,'报价未被接受',quoteNeedTitle(q)+' · '+q.price+'，买家暂时未接受，可调整报价后再试。','myquotes','');
+  save();render();toast('已拒绝该报价，不会创建沟通室')
+}
+function myQuotesPage(){
+  var list=S.quotes.filter(function(q){return q.fromReal===PORTS.seller.who});
+  var h=head('我的报价','报价提交后等待买家确认；只有买家接受，才会开启沟通室','<button class="btn primary" onclick="go(\'market\')">去需求广场报价</button>');
+  h+='<div class="notice">这样设计是为了避免"报价即开聊"造成骚扰：买家先看资质与价格，再决定是否进入三方沟通室。</div>';
+  if(!list.length)return h+empty('还没有报价记录');
+  h+='<div class="card">';list.forEach(function(q){
+    var tag=q.status==='pending'?'t-amber':q.status==='accepted'?'t-green':'t-gray';
+    h+='<div class="item"><div class="item-top"><div style="flex:1"><div class="item-title">'+quoteNeedTitle(q)+'</div><div class="item-meta"><span class="tag '+tag+'">'+quoteStatus(q.status)+'</span><span class="strong" style="color:var(--brand)">'+q.price+'</span><span>'+q.time+'</span></div><div class="item-desc">'+q.note+'</div></div></div>'+
+      (q.status==='accepted'?'<div class="item-actions"><button class="btn sm primary" onclick="go(\'inq\')">进入沟通室</button></div>':'')+'</div>'
+  });return h+'</div>'
+}
+
+function quickInq(pid){let p=S.products.find(x=>x.id===pid);S.inquiries.unshift({id:uid('i'),needId:'',productId:pid,from:PORTS.buyer.who,to:p.factory,toReal:p.realFactory||realOf(p.factory),status:'active',time:now(),timeoutHandled:false,messages:[{sender:'sys',text:'会话已开始 · AI 助理全程在场，工厂身份已匿名'},{sender:'buyer',who:PORTS.buyer.who,text:'您好，我对这款产品感兴趣，请提供报价和资质。',lang:'zh',ts:Date.now()},{sender:'ai',who:'AI 助理',text:'已记录您的需求。对方身份为 '+p.factory+'，资质由平台核验代转。请在平台内完成后续沟通，不要留下外部联系方式。',lang:'zh'}]});save();toast('已向 '+p.factory+' 发起询盘');go('inq')}
+function openPost(){
+  var isB=port==='buyer', who=isB?PORTS.buyer.who:anonOf(PORTS.seller.who);
+  var ident=isB?'🧾 买家 Alex Muller · 购买力标签：年采购 ¥800万+ · 已成交 12 单':'🏭 工厂 '+who+' · 资质：CE / EN581 / BSCI（平台已核验）';
+  modal('发布社区内容',
+    '<div class="fgrid"><div class="field"><label>类型</label><select id="poType"><option>需求</option><option>困惑</option><option>解答</option><option>经验</option></select></div>'+
+    '<div class="field"><label>分类</label><select id="poCat"><option>认证</option><option>家具</option><option>日用品</option><option>小家电</option><option>包装</option><option>物流</option><option>支付</option><option>其他</option></select></div>'+
+    '<div class="field full"><label>发布身份（系统自动带入）</label><input id="poAuthor" value="'+who+'" readonly><div class="hint">'+ident+'</div></div>'+
+    '<div class="field full"><label>标题</label><input id="poTitle" placeholder="把你的问题或经验写成一句话"></div>'+
+    '<div class="field full"><label>正文</label><textarea id="poBody" placeholder="买家写需求与困惑，工厂写产品与解答"></textarea></div></div>'+
+    '<div class="notice warn" style="margin-top:14px">禁止发布联系方式、引流广告。违规内容会被后台拦截或撤回。'+(isB?'':'工厂身份自动匿名，真实厂名仅后台留存。')+'</div>',
+    '<button class="btn" onclick="closeModal()">取消</button><button class="btn primary" onclick="submitPost()">发布</button>')
+}
+function submitPost(){
+  var t=$('#poTitle').value.trim();if(!t){toast('请填写标题');return}
+  var isB=port==='buyer';
+  S.posts.unshift({id:uid('po'),author:isB?PORTS.buyer.who:anonOf(PORTS.seller.who),authorRole:port,
+    power:isB?'年采购 ¥800万+ · 已成交 12 单 · 复购率 75%':'',qual:isB?'':'CE / EN581 / BSCI · 平台已核验',
+    region:isB?'欧盟':'欧盟',category:$('#poCat').value,type:$('#poType').value,title:t,body:$('#poBody').value||'—',
+    status:'pending',time:now(),views:1,likes:0,likedBy:[],comments:[]});
+  save();closeModal();toast('内容已提交审核，通过后将在社区展示');go('community')
+}
+
+function submitPost(){let t=$('#poTitle').value.trim();if(!t){toast('请填写标题');return}S.posts.unshift({id:uid('po'),author:$('#poAuthor').value||PORTS.buyer.who,type:$('#poType').value,title:t,body:$('#poBody').value||'—',status:'pending',time:now()});save();closeModal();toast('内容已提交审核');go('community')}
+
+let chatId=null;
+function openChat(id){chatId=id;page='inq';render()}
+/* ===== 三方沟通：AI 常驻提示 + 双方话术 + 关键时刻自动呼叫人工 ===== */
+function scriptsFor(p){
+  return p==='buyer'?[
+    ['索要资质','您好，请提供产品检测报告与认证证书，我们需要确认是否符合目标市场的准入要求。'],
+    ['确认交期','请确认最快交期、是否支持分批出货，以及包装能否按我们的要求定制。'],
+    ['讨论价格','如果订单量增加，价格上是否还有空间？我们可以先在平台内确认样品。']
+  ]:[
+    ['回应资质','您好，相关检测报告已由平台后台核验，我会在平台内上传，不通过外部联系方式发送。'],
+    ['确认需求','已记录您的要求，我会在平台内整理正式报价单和交期表发您。'],
+    ['推进签约','如果价格与交期都确认，我们可以在平台内签署电子合同并启动资金托管，保障双方权益。']
+  ]
+}
+function humanTrigger(v){
+  if(/微信|whatsapp|邮箱|电话|加我|私聊|\bqq\b|\btel\b|\bemail\b/i.test(v))return {block:true,reason:'检测到站外联系方式'};
+  if(/合同|签约|条款|定金|付款/.test(v))return {reason:'进入合同与付款阶段'};
+  if(/索赔|退款|赔偿|投诉|质量|不合格|退货/.test(v))return {reason:'出现纠纷或质量争议信号'};
+  if(/检测报告|认证|\bCE\b|\bFDA\b|\bSGS\b|资质/i.test(v))return {reason:'买家索取资质文件'};
+  if(/加急|催单|延误|交期|来不及/.test(v))return {reason:'交期存在风险'};
+  return null
+}
+function adviceFor(r){
+  return {'进入合同与付款阶段':'建议在平台内签电子合同，款项走托管账户。',
+    '出现纠纷或质量争议信号':'建议先保存证据，由人工助理协助判定责任。',
+    '买家索取资质文件':'建议由平台代转检测报告，不暴露工厂名称。',
+    '交期存在风险':'建议双方确认新交期并在平台内留痕。'}[r]||''
+}
+function joinHuman(i,reason,detail){
+  if(i.humanJoined)return false;
+  i.humanJoined=true;
+  i.messages.push({sender:'sys',text:'🤖 AI 助理自动呼叫人工助理 · 触发原因：'+reason});
+  i.messages.push({sender:'human',who:'人工助理',text:'您好，我是平台人工助理，已加入本次沟通。'+(detail||'我已同步双方诉求，会协助核对资质、交期与合同细节，确保沟通留在平台内且全程有据可查。'),lang:'zh',ts:Date.now()});
+  save();return true
+}
+function callHuman(){var i=S.inquiries.find(x=>x.id===chatId);if(!i)return;if(joinHuman(i,'主动呼叫'))toast('人工助理已加入会话');else toast('人工助理已在会话中');renderChat()}
+function insertScript(k){var sc=scriptsFor(port)[k],el=document.querySelector('#chatText');if(el&&sc){el.value=translate(sc[1],myLang());el.focus();toast('话术已填入，可修改后发送')}}
+function toggleOrig(el){var o=el.nextElementSibling;if(o){var hidden=o.classList.toggle('hide');el.textContent=hidden?'🌐 自动译自 '+el.dataset.l+' · 查看原文':'收起原文'}}
+
+/* ===== 对方自动回应：保证任意一方发言都有回音 ===== */
+function autoReply(i,fromRole){
+  var other=fromRole==='buyer'?'seller':'buyer';
+  var pool=other==='seller'?[
+    '收到您的消息，我会在平台内整理报价和资质材料后回复您。',
+    '好的，我确认一下库存和交期，稍后在这边回复您。',
+    '已收到，稍后会在平台内上传相关资料，请您在这边查收。'
+  ]:[
+    'Thank you. I will check and reply here shortly.',
+    'OK, please send the quotation and certificates here.',
+    'Received. Looking forward to your reply on the platform.'
+  ];
+  var text=pool[Math.floor(Math.random()*pool.length)];
+  i.messages.push({sender:other,who:other==='buyer'?i.from:i.to,text:text,lang:other==='buyer'?'en':'zh',ts:Date.now(),simulated:true})
+}
+
+/* ===== 五分钟无人回复：人工助理调阅记录代回复 ===== */
+function checkTimeout(i){
+  if(i.status!=='active'||i.timeoutHandled)return false;
+  var last=null;
+  for(var k=i.messages.length-1;k>=0;k--){
+    var m=i.messages[k];
+    if((m.sender==='buyer'||m.sender==='seller')&&m.ts){last=m;break}
+  }
+  if(!last||last.sender===port||Date.now()-last.ts<5*60000)return false;
+  i.timeoutHandled=true;
+  var recent=i.messages.filter(function(m){return m.text&&m.sender!=='sys'}).slice(-3).map(function(m){return m.text.slice(0,28)}).join('；');
+  i.messages.push({sender:'sys',text:'⏰ 超时提醒：对方已超过 5 分钟未回复，人工助理自动上线'});
+  i.messages.push({sender:'human',who:'人工助理',text:'您好，我调阅了最近沟通记录：'+recent+'。对方暂时未回复，我先帮您跟进：已把问题整理成待办并通知对方，建议稍后确认报价与交期细节。',lang:'zh',ts:Date.now()});
+  save();return true
+}
+function simulateTimeout(){
+  var i=S.inquiries.find(x=>x.id===chatId);if(!i)return;
+  var other=port==='buyer'?'seller':'buyer';
+  i.messages.push({sender:other,who:other==='buyer'?i.from:i.to,text:'好的，我稍后确认',lang:other==='buyer'?'en':'zh',ts:Date.now()-6*60000,simulated:true});
+  i.timeoutHandled=false;save();checkTimeout(i);renderChat();toast('已模拟对方 6 分钟未回复')
+}
+
+/* ===== 会话状态与订单（买家下单 / 商家发起订单） ===== */
+function sessionStatus(s){return {active:'进行中',deal:'已成交',closed:'已结束'}[s]||s}
+function endSession(){
+  var i=S.inquiries.find(x=>x.id===chatId);if(!i)return;
+  i.status='closed';i.messages.push({sender:'sys',text:'🔚 会话已结束，双方确认结果已留痕'});save();renderChat();toast('会话已结束')
+}
+function reopenSession(){
+  var i=S.inquiries.find(x=>x.id===chatId);if(!i)return;
+  i.status='active';i.messages.push({sender:'sys',text:'🔄 会话已重新开启'});save();renderChat();toast('会话已重新开启')
+}
+/* ===== 金额解析：兼容 ¥ / 千分位 / 中文"万" / 空格 / 中文输入法 ===== */
+function parseAmount(v){
+  if(v==null)return 0;
+  var x=String(v).replace(/[¥￥,\s，]/g,'').trim();
+  var wan=x.match(/^(-?\d+(?:\.\d+)?)万$/);
+  if(wan)return Math.round(parseFloat(wan[1])*10000);
+  var n=parseFloat(x);
+  return isNaN(n)?0:Math.round(n*100)/100
+}
+function previewAmount(){
+  var el=$('#coAmountPreview'),n=parseAmount($('#coAmount').value);
+  if(el)el.textContent=n>0?'识别为：'+money(n)+(n>=10000?'（约 '+(n/10000).toFixed(2)+' 万元）':'')
+    :'可输入 184000、¥184,000 或 18.4万';
+  var btn=$('#coSubmitBtn');if(btn)btn.disabled=n<=0
+}
+function orderActor(){return port==='seller'?'seller':'buyer'}
+function openChatOrder(){
+  var i=S.inquiries.find(x=>x.id===chatId);if(!i)return;
+  var bySeller=orderActor()==='seller';
+  var title=bySeller?'谈拢了 · 发起订单（生成履约单，请买家确认）':'谈拢了 · 在沟通室直接下单';
+  var tip=bySeller
+    ?'发起订单后会话变为「已成交」，订单同步到买家端订单跟踪与商家端订单管理。这笔订单需买家在订单跟踪中确认后进入生产，资金走平台托管。'
+    :'下单后会话状态变为「已成交」，订单同步到买家端订单跟踪与商家端订单管理，资金走平台托管，成交后按比例收取履约设施费。';
+  var okBtn=bySeller?'确认发起订单':'确认下单';
+  modal(title,
+    '<div class="fgrid"><div class="field"><label>订单金额（支持 ¥ / 逗号 / 万）</label><input id="coAmount" type="text" inputmode="decimal" placeholder="例：184000 或 18.4万" oninput="previewAmount()"><div class="hint" id="coAmountPreview">可输入 184000、¥184,000 或 18.4万</div></div>'+
+    '<div class="field"><label>数量</label><input id="coQty" type="text" placeholder="例：2000 件"></div>'+
+    '<div class="field full"><label>备注</label><textarea id="coNote" placeholder="例：按确认的样品与交期执行"></textarea></div></div>'+
+    '<div class="notice ok" style="margin-top:14px">'+tip+'</div>',
+    '<button class="btn" onclick="closeModal()">取消</button><button class="btn primary" id="coSubmitBtn" disabled onclick="submitChatOrder()">'+okBtn+'</button>')
+}
+function submitChatOrder(){
+  var i=S.inquiries.find(x=>x.id===chatId);if(!i)return;
+  var amt=parseAmount($('#coAmount').value);if(amt<=0){toast('请输入正确的订单金额');return}
+  var rate=S.config.rate||3,oid=uid('o'),dep=Math.round(amt*DEPOSIT_RATE);
+  var bySeller=orderActor()==='seller';
+  S.orders.unshift({id:oid,inquiryId:i.id,amount:amt,commission:Math.round(amt*rate/100),status:'address',fulfillStatus:'address',
+    buyer:i.from,factory:i.to,factoryReal:i.toReal,time:now(),qty:$('#coQty').value||'—',note:$('#coNote').value||'—',
+    deposit:dep,balance:amt-dep,depositPaid:false,balancePaid:false,
+    buyerAddress:'',shipAddress:'',carrier:'',trackingNo:'',
+    handover:{by:'平台人工助理 · 待分配',at:'—',items:[],done:false},
+    track:[
+      {t:now(),s:(bySeller?'工厂已发起订单 ':'买家已下单 ')+oid+' · 等待买家填写收货地址',done:true},
+      {t:'—',s:'平台接收收货地址，向商家交接并索取发货地址',done:false},
+      {t:'—',s:'买家支付定金 ¥'+dep.toLocaleString('zh-CN')+'（30%）',done:false},
+      {t:'—',s:'平台对接合作物流、生成运单并发货',done:false},
+      {t:'—',s:'运输在途（买卖双方实时可见）',done:false},
+      {t:'—',s:'签收前买家支付尾款 ¥'+(amt-dep).toLocaleString('zh-CN')+'（70%）',done:false},
+      {t:'—',s:'买家签收确认，平台结算佣金并放款工厂',done:false}
+    ]});
+  i.status='deal';
+  i.messages.push({sender:'sys',text:'✅ 双方谈拢，订单 '+oid+' 已'+(bySeller?'由工厂发起':'由买家下单')+' · 金额 ¥'+amt.toLocaleString('zh-CN')+'。下一步：买家请到订单跟踪填写收货地址，平台随后与商家交接。'});
+  pushInbox('buyer','平台通知','订单 '+oid+' 待填写收货地址','金额 '+money(amt)+'，请到订单跟踪填写收货地址，平台随后与工厂交接发货地址。','order','');
+  pushInbox('seller','平台通知',(bySeller?'你发起的订单 ':'新订单 ')+oid+' 已创建','金额 '+money(amt)+'。买家填好收货地址后，人工助理会与你交接并索取发货地址，请留意订单管理。','order','');
+  save();closeModal();renderChat();toast((bySeller?'订单已发起':'下单成功')+'；下一步请到订单跟踪填写收货地址')
+}
+
+/* ===== 三方沟通室渲染 ===== */
+function renderChat(){
+  let i=S.inquiries.find(x=>x.id===chatId);if(!i)return;
+  checkTimeout(i);
+  let title=inqTitle(i),st=i.status||'active',closed=st!=='active';
+  let bySeller=orderActor()==='seller';
+  let actions='';
+  if(st==='active')actions='<button class="btn primary sm" onclick="openChatOrder()">'+(bySeller?'📋 谈拢了，发起订单':'✅ 谈拢了，下单')+'</button> <button class="btn sm" onclick="simulateTimeout()">⏰ 模拟超时</button> <button class="btn sm danger" onclick="endSession()">结束会话</button>';
+  else actions='<button class="btn sm primary" onclick="reopenSession()">重新开启</button>'+(st==='deal'?' <button class="btn sm" onclick="go(\''+(port==='buyer'?'order':'order')+'\')">查看订单</button>':'');
+  let h=head('三方沟通室 · '+title,'买家 + 工厂 + AI 助理全程在场；人工助理在关键时刻自动介入',actions);
+  h+='<div class="notice">🔒 当前会话：'+i.from+' ↔ '+i.to+'（工厂身份已匿名）· 🌐 我的语言：<b>'+langName(myLang())+'</b>，消息自动翻译 · 会话状态：<span class="tag '+(st==='active'?'t-green':st==='deal'?'t-blue':'t-gray')+'">'+sessionStatus(st)+'</span> · 禁止留微信 / WhatsApp / 邮箱 / 电话</div>';
+  h+='<div class="card pad" style="margin-bottom:14px"><div class="participants">'+
+    '<div class="part"><span class="p-ico">👤</span><div><b>买家</b><div class="small muted">'+i.from+(port==='buyer'?' · 我方':'')+'</div></div><span class="tag t-green">在线</span></div>'+
+    '<div class="part"><span class="p-ico">🔒</span><div><b>工厂</b><div class="small muted">'+i.to+(port==='seller'?' · 我方':'')+'</div></div><span class="tag t-green">在线</span></div>'+
+    '<div class="part"><span class="p-ico">🤖</span><div><b>AI 助理</b><div class="small muted">全程旁听 · 话术辅助</div></div><span class="tag t-teal">在场</span></div>'+
+    '<div class="part"><span class="p-ico">👨‍💼</span><div><b>人工助理</b><div class="small muted">'+(i.humanJoined?'已加入，协助核对细节':'待命 · 关键时刻自动呼叫')+'</div></div><span class="tag '+(i.humanJoined?'t-amber':'t-gray')+'">'+(i.humanJoined?'已介入':'待命')+'</span></div>'+
+    '</div></div>';
+  h+='<div class="chat-wrap"><div class="card">'+
+    '<div class="chat-head"><span class="strong">💬 '+title+'</span><span class="small muted">🤖 AI 助理实时旁听 · 已提炼 '+i.messages.filter(function(m){return m.sender==='ai'||m.who==='AI 助理'}).length+' 条要点 · 会话'+sessionStatus(st)+'</span></div>'+
+    '<div class="chat-box" id="chatBox">';
+  i.messages.forEach(function(m){
+    var role=m.sender||'sys';
+    var cls=role==='sys'?'sys':role==='ai'?'ai':role==='human'?'human':(role===port?'me':'other');
+    var src=m.lang||'zh',mine=myLang(),body=m.text,extra='';
+    if(cls!=='sys'&&src!==mine){
+      body=translate(m.text,mine);
+      extra='<div class="trans-note" data-l="'+langName(src)+'" onclick="toggleOrig(this)">🌐 自动译自 '+langName(src)+' · 查看原文</div>'+
+            '<div class="msg-orig hide">原文（'+langName(src)+'）：'+m.text+'</div>'
+    }
+    var sim=m.simulated?'<span class="lang-tag" style="background:#f1f5f9;color:#64748b">演示回应</span>':'';
+    h+='<div class="msg '+cls+'">'+(m.who?'<div class="who">'+m.who+sim+'</div>':'')+body+extra+'</div>'
+  });
+  h+='</div><div class="chat-input'+(closed?' chat-disabled':'')+'"><input id="chatText" placeholder="'+(closed?'会话已结束，请重新开启后发言':'输入消息（试试输入“合同”或“加微信”）')+'" '+(closed?'disabled':'')+' onkeydown="if(event.key===\'Enter\')sendMsg()"><button class="btn primary" onclick="sendMsg()">发送</button></div></div>';
+  h+='<div class="card rule-panel"><h3 class="section-t"><span class="bar"></span>AI 助理 · 实时辅助台</h3>'+
+    '<div class="rule-line">🟢 正在旁听双方对话，自动提炼关注点</div>'+
+    '<div class="rule-line">🟢 为'+(port==='buyer'?'买家':'工厂')+'准备了以下话术，点击即可填入输入框：</div>';
+  scriptsFor(port).forEach(function(sc,k){
+    h+='<div class="script-card"><div class="script-t">'+sc[0]+'</div><div class="script-b">'+translate(sc[1],myLang())+'</div><button class="btn sm" onclick="insertScript('+k+')">插入话术</button></div>'
+  });
+  h+='<div class="rule-line" style="margin-top:8px">🔴 风险提醒：禁止留微信 / WhatsApp / 邮箱 / 电话</div>'+
+    '<div class="rule-line">🟡 触发合同 / 付款 / 质量争议 / 资质 / 交期话题，或对方 5 分钟未回复，人工助理自动上线</div>'+
+    '<button class="btn sm" style="margin-top:10px" onclick="callHuman()">'+(i.humanJoined?'人工助理已在会话中':'主动呼叫人工助理')+'</button>'+
+    (st==='active'?'<button class="btn sm primary" style="margin-top:8px" onclick="openChatOrder()">'+(bySeller?'谈拢了，发起订单':'谈拢了，直接下单')+'</button>':'')+
+    '<div class="notice ok" style="margin-top:12px">三方同时在场：AI 负责提示与话术，人工负责关键判断与超时兜底，买卖双方专注谈生意。助理是降低门槛的手段，平台仍靠成交服务费生存。</div></div></div>';
+  $('#main').innerHTML=h;$('#chatBox').scrollTop=$('#chatBox').scrollHeight
+}
+function sendMsg(){
+  let i=S.inquiries.find(x=>x.id===chatId);if(!i)return;
+  if(i.status!=='active'){toast('会话已结束，请先重新开启');return}
+  let el=document.querySelector('#chatText'),v=el.value.trim();if(!v)return;
+  let me=port==='buyer'?PORTS.buyer.who:anonOf(PORTS.seller.who);
+  i.messages.push({sender:port,who:me,text:v,lang:myLang(),ts:Date.now()});el.value='';
+  let tr=humanTrigger(v);
+  if(tr&&tr.block){
+    i.messages.push({sender:'sys',text:'⚠️ 系统拦截：'+tr.reason+'，该消息已被标记。请用平台内沟通，以保障托管与售后。'});
+    joinHuman(i,tr.reason);toast('已拦截，人工助理已介入')
+  }else if(tr){
+    i.messages.push({sender:'ai',who:'AI 助理',text:'检测到「'+tr.reason+'」，已同步上下文给双方。'+adviceFor(tr.reason),lang:myLang()});
+    if(joinHuman(i,tr.reason))toast('AI 助理已自动呼叫人工助理');else toast('人工助理已在会话中跟进')
+  }else{
+    i.messages.push({sender:'ai',who:'AI 助理',text:'已记录：「'+v.slice(0,24)+(v.length>24?'…':'')+'」。我已在旁听，右侧为'+(port==='buyer'?'买家':'工厂')+'准备了可直接使用的话术。',lang:myLang()});
+  }
+  autoReply(i,port);
+  save();renderChat()
+}
+
+/* ============ 路由 ============ */
+function render(){
+  if(chatId&&page==='inq'){renderNav();renderChat();return}
+  renderNav();let h='';
+  if(port==='buyer')h=({home:buyerHome,market:buyerMarket,myneed:buyerNeed,inq:buyerInq,quotes:quotesPage,cert:certPage,inbox:inboxPage,order:buyerOrder,logistics:buyerLogistics,services:servicesPage,community:buyerCommunity,post:postDetail})[page]?.()||buyerHome();
+  if(port==='seller')h=({home:sellerHome,products:sellerProducts,market:sellerMarket,inq:sellerInq,myquotes:myQuotesPage,cert:certPage,inbox:inboxPage,order:sellerOrder,logistics:sellerLogistics,services:servicesPage,earn:sellerEarn,community:sellerCommunity,post:postDetail})[page]?.()||sellerHome();
+  if(port==='admin')h=({home:adminHome,users:adminUsers,content:adminContent,anon:adminAnon,orders:adminOrders,logistics:adminLogistics,services:adminServices,community:adminCommunity,config:adminConfig})[page]?.()||adminHome();
+  $('#main').innerHTML=h}
+updateLangUI();render();
+</script>
+</body>
+</html>
